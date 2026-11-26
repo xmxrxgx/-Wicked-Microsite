@@ -101,6 +101,10 @@ export default function Chapter1to2() {
         // 인물: 투명도/이동 없이 살짝 크게 → 제자리 (인물 뒤에 가려진 배경 경계가 드러나지 않도록)
         .from('.chapter2-scene :is(.layer-elphaba, .layer-glinda)', { scale: 1.08, ease: 'power2.out', duration: 2.4 }, 4.2)
         .from('.chapter2-scene .layer-logo', { yPercent: 12, autoAlpha: 0, ease: 'power2.out', duration: 1.5 }, 5.4)
+
+      // ④ Chapter 2를 다 본 뒤 더 스크롤하면 Chapter 3 장식물 윗부분이 아래에서 살짝 올라옴 (chapter 02-03.psd)
+      //    장식물 높이 980 중 60px만큼(6.122%) 화면 밖 → 제자리. 이후 고정이 풀리며 Chapter 3로 이어짐
+      tl.fromTo('.chapter2-scene .c2-next-deco', { yPercent: (60 / 980) * 100 }, { yPercent: 0, ease: 'power1.out', duration: 0.9 }, 7)
     }, root)
 
     return () => ctx.revert()

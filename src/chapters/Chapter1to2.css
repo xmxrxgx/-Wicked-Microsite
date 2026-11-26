@@ -1,8 +1,8 @@
-/* 스크롤 구간: 화면 높이 1 + 전환용 3 */
+/* 스크롤 구간: 화면 높이 1 + 전환용 3 + 끝에 Chapter 3 장식물이 올라오는 구간 0.4 */
 .t12-track {
   position: relative;
-  height: 400vh;
-  height: 400svh;
+  height: 440vh;
+  height: 440svh;
 }
 .t12 {
   position: sticky;

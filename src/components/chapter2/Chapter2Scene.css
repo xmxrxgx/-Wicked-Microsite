@@ -60,9 +60,26 @@
   position: absolute;
   inset: 0;
 }
-.chapter2-scene .logo-inner .logo-elphaba {
+.chapter2-scene .logo-inner .logo-color {
   opacity: 0;
   transition: opacity 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Chapter 3로 넘어갈 때: 다음 챕터 배경(장식물) 윗부분 60px이 화면 아래에서 올라와 걸쳐 보임
+   Chapter 2에 머무는 동안은 화면 밖(아래)에 숨어 있다가, Chapter1to2.jsx 타임라인 ④에서 올라옴
+   PSD에선 1920×980 장식물을 y=920에 배치 → 스테이지 바닥에서 60px(3.125cqw)만 보임
+   화면이 디자인보다 가로로 길면 스테이지 아래쪽이 잘리므로(Chapter1to2.css)
+   스테이지 바닥과 화면 바닥 중 위쪽에 맞춰 항상 보이게 함
+   → Chapter 3는 이 이미지(assets/chapter3/bg.webp)를 같은 크기로, 위로 60px(3.125cqw) 겹쳐 시작하면 이어짐 */
+.chapter2-scene .c2-next-deco {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1920 / 980;
+  height: auto;
+  top: calc(min(51.0417cqw, 100svh) - 3.125cqw);
+  pointer-events: none;
+  user-select: none;
 }
 
 /* hover 감지 영역 + 커서 버튼 */
@@ -96,14 +113,12 @@
 .c2-hover-elphaba .elphaba-inner .char-color {
   opacity: 1;
 }
-/* 가시: 처음 hover 때 자라나서 hover를 풀어도 그대로 남음 (c2-grown-*)
-   hover-only 조각은 hover 중에만 */
-.c2-grown-elphaba .thorn-morph.for-elphaba {
+/* 가시: hover 때 자라나고, hover를 풀면 기존 크기로 다시 줄어듦 */
+.c2-hover-elphaba .thorn-morph.for-elphaba {
   transform: none;
   transition: transform 2.2s cubic-bezier(0.25, 0.6, 0.3, 1) var(--grow-delay);
 }
-.c2-grown-elphaba .thorn-grow.for-elphaba:not(.hover-only),
-.c2-hover-elphaba .thorn-grow.for-elphaba.hover-only {
+.c2-hover-elphaba .thorn-grow.for-elphaba {
   --grow: 1;
   transition: --grow 2.2s cubic-bezier(0.25, 0.6, 0.3, 1) var(--grow-delay);
 }
@@ -111,7 +126,7 @@
   opacity: var(--o);
 }
 /* 기본 가시: 새 가시가 거의 다 자랄 때까지 유지했다가 사라짐 (모양이 달라 겹치면 비어 보임) */
-.c2-grown-elphaba .hide-for-elphaba {
+.c2-hover-elphaba .hide-for-elphaba {
   opacity: 0;
   transition: opacity 0.8s ease 1.3s;
 }
@@ -120,8 +135,95 @@
   filter: saturate(0.8) brightness(0.9);
 }
 .c2-hover-elphaba .logo-inner {
-  transform: var(--hover-transform); /* layers.js LOGO_ELPHABA */
+  transform: var(--hover-elphaba); /* layers.js LOGOS */
 }
 .c2-hover-elphaba .logo-inner .logo-elphaba {
   opacity: 1;
+}
+
+/* ---------- 글린다 hover ---------- */
+.c2-hover-glinda .glinda-inner {
+  transform: var(--hover-transform);
+}
+.c2-hover-glinda .glinda-inner .char-color {
+  opacity: 1;
+}
+.c2-hover-glinda .logo-inner {
+  transform: var(--hover-glinda);
+}
+.c2-hover-glinda .logo-inner .logo-glinda {
+  opacity: 1;
+}
+/* 엘파바 쪽이 가라앉고, 기본 그림자들은 hover 버전으로 교차 */
+.c2-hover-glinda .dim-for-glinda {
+  filter: saturate(0.8) brightness(0.9);
+}
+.c2-hover-glinda .hide-for-glinda {
+  opacity: 0;
+}
+.c2-hover-glinda .hover-fade.for-glinda {
+  opacity: var(--o);
+  transition-delay: var(--delay);
+}
+
+/* 기존 조각(열기구, 비눗방울, 리본): 기본 위치 → hover 위치로 이동/확대 */
+.chapter2-scene .gh-morph {
+  transform-origin: 0 0;
+  transform: var(--rest-transform);
+  transition: transform 0.9s cubic-bezier(0.4, 0, 0.6, 1);
+}
+.c2-hover-glinda .gh-morph {
+  transform: none;
+  transition: transform 1.6s cubic-bezier(0.25, 0.7, 0.3, 1) var(--delay);
+}
+/* 열기구는 바람에 밀려 들어오듯 더 천천히 */
+.c2-hover-glinda .gh-morph[class*='layer-gh_balloon'] {
+  transition-duration: 2.4s;
+}
+
+/* 새 비눗방울/반짝이: 톡 생겨남 */
+.chapter2-scene .gh-pop {
+  opacity: 0;
+  transform: scale(0.2);
+  transition: opacity 0.4s ease, transform 0.5s ease;
+}
+.c2-hover-glinda .gh-pop {
+  opacity: var(--o);
+  transform: none;
+  transition:
+    opacity 0.5s ease var(--delay),
+    transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) var(--delay);
+}
+/* 생긴 비눗방울은 hover 동안 둥실둥실 */
+.c2-hover-glinda .gh-pop:not([class*='layer-gh_light']) img {
+  animation: gh-bob 3.2s ease-in-out calc(var(--delay) + 0.9s) infinite alternate;
+}
+@keyframes gh-bob {
+  to {
+    transform: translateY(-6%);
+  }
+}
+
+/* 새 리본: 시작점에서부터 마스크가 열리며 펼쳐지고, 살짝 휘었다가 제자리로 */
+@property --unfurl {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.chapter2-scene .gh-unfurl {
+  --unfurl: 0;
+  -webkit-mask-image: linear-gradient(var(--dir), #000 calc(var(--unfurl) * 125% - 25%), transparent calc(var(--unfurl) * 125%));
+  mask-image: linear-gradient(var(--dir), #000 calc(var(--unfurl) * 125% - 25%), transparent calc(var(--unfurl) * 125%));
+  transform-origin: var(--unfurl-origin);
+  transform: scale(0.9) rotate(-4deg);
+  transition:
+    --unfurl 0.6s cubic-bezier(0.4, 0, 0.6, 1),
+    transform 0.6s ease;
+}
+.c2-hover-glinda .gh-unfurl {
+  --unfurl: 1;
+  transform: none;
+  transition:
+    --unfurl 1.5s cubic-bezier(0.35, 0.1, 0.25, 1) var(--delay),
+    transform 1.8s cubic-bezier(0.25, 0.8, 0.3, 1) var(--delay);
 }

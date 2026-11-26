@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Scene from '../Scene.jsx'
 import { STAGE_W, STAGE_H, toImageMap } from '../sceneUtils.js'
-import { layers, CHARACTERS, LOGO_ELPHABA } from './layers.js'
+import { layers, CHARACTERS, LOGOS, LOGO_ORIGIN } from './layers.js'
+import { POPUPS } from './popups.js'
+import CharacterPopup from './CharacterPopup.jsx'
+import chapter3Bg from '../../assets/chapter3/bg.webp'
 import './Chapter2Scene.css'
 
 const images = toImageMap(
@@ -20,11 +23,23 @@ function charTransform({ base, hover }) {
     '--hover-transform': `scale(${s.toFixed(4)})`,
   }
 }
-const L = LOGO_ELPHABA
+const logoTransform = ({ translate: t, scale: s }) => `translate(${t[0]}%, ${t[1]}%) scale(${s[0]}, ${s[1]})`
 const logoInnerStyle = {
-  transformOrigin: `${L.origin[0]}% ${L.origin[1]}%`,
-  '--hover-transform': `translate(${L.translate[0]}%, ${L.translate[1]}%) scale(${L.scale[0]}, ${L.scale[1]})`,
+  transformOrigin: `${LOGO_ORIGIN[0]}% ${LOGO_ORIGIN[1]}%`,
+  '--hover-elphaba': logoTransform(LOGOS.elphaba),
+  '--hover-glinda': logoTransform(LOGOS.glinda),
 }
+
+// 인물 레이어: 흑백 이미지 위에 컬러 이미지를 겹쳐 두고 hover 때 컬러로 + 커짐
+const charContent = (name, alt) => (
+  <div className={`char-inner ${name}-inner`} style={charTransform(CHARACTERS[name])}>
+    <img src={images[name]} alt={alt} draggable="false" />
+    <img src={images[`${name}_color`]} alt="" className="char-color" draggable="false" />
+  </div>
+)
+
+// 리본이 펼쳐지기 시작하는 쪽 (펼쳐지는 방향의 반대편)
+const UNFURL_ORIGIN = { 'to left': '100% 50%', 'to right': '0% 50%', 'to bottom': '50% 0%' }
 
 // 레이어 데이터 → Scene 레이어 (hover 관련 클래스/변수, 인물·로고 전환용 내용)
 const sceneLayers = layers.map((l) => {
@@ -49,33 +64,39 @@ const sceneLayers = layers.map((l) => {
     style['--rest-transform'] = `translate(${(dx / l.w) * 100}%, ${(dy / l.h) * 100}%) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`
     style['--grow-delay'] = `${l.delay}s`
   }
-  if (l.hoverOnly) cls.push('hover-only')
+  if (l.rest) {
+    // 글린다 hover 조각: hover 위치에 두고, 평소엔 기본 PSD 위치로 되돌려 둠
+    const [a, b, c, d, tx, ty] = l.rest
+    cls.push('gh-morph')
+    style['--rest-transform'] = `translate(${tx}%, ${ty}%) matrix(${a}, ${b}, ${c}, ${d}, 0, 0)`
+  }
+  if (l.pop) cls.push('gh-pop')
+  if (l.unfurl) {
+    cls.push('gh-unfurl')
+    style['--dir'] = l.unfurl
+    style['--unfurl-origin'] = UNFURL_ORIGIN[l.unfurl]
+  }
   if (l.fade) cls.push('hover-fade')
   if (l.for) cls.push(`for-${l.for}`)
   if (l.hideFor) cls.push(`hide-for-${l.hideFor}`)
   if (l.dimFor) cls.push(`dim-for-${l.dimFor}`)
 
   let content
-  if (l.name === 'elphaba') {
-    content = (
-      <div className="char-inner elphaba-inner" style={charTransform(CHARACTERS.elphaba)}>
-        <img src={images.elphaba} alt={l.alt} draggable="false" />
-        <img src={images.elphaba_color} alt="" className="char-color" draggable="false" />
-      </div>
-    )
-  }
+  if (l.name in CHARACTERS) content = charContent(l.name, l.alt)
   if (l.name === 'logo') {
-    const a = L.aligned
     content = (
       <div className="logo-inner" style={logoInnerStyle}>
         <img src={images.logo} alt={l.alt} draggable="false" />
-        <img
-          src={images.eh_logo}
-          alt=""
-          className="logo-elphaba"
-          style={{ left: pct(a.left), top: pct(a.top), width: pct(a.width), height: pct(a.height) }}
-          draggable="false"
-        />
+        {Object.entries(LOGOS).map(([who, { name, aligned: a }]) => (
+          <img
+            key={who}
+            src={images[name]}
+            alt=""
+            className={`logo-color logo-${who}`}
+            style={{ left: pct(a.left), top: pct(a.top), width: pct(a.width), height: pct(a.height) }}
+            draggable="false"
+          />
+        ))}
       </div>
     )
   }
@@ -132,11 +153,15 @@ function hitTest(maskRef, box, sx, sy) {
 export default function Chapter2Scene() {
   const stageRef = useRef(null)
   const cursorRef = useRef(null)
-  const [hover, setHover] = useState(null) // null | 'elphaba'
-  // 한 번 hover한 인물의 가시는 계속 남겨 둠 (hover를 풀어도 움츠러들지 않음)
-  const [grown, setGrown] = useState(() => new Set())
+  const [hover, setHover] = useState(null) // null | 'elphaba' | 'glinda'
+  // 커서 이미지는 마지막 hover 인물 유지 (사라지는 동안 다른 인물 커서로 바뀌지 않게)
+  const [cursorChar, setCursorChar] = useState('elphaba')
   const hoverRef = useRef(null)
-  const elphabaMask = useAlphaMask(images.elphaba)
+  // 인물을 누르면 팝업 (열려 있는 동안 배경은 hover 장면 그대로 멈춤)
+  const [popup, setPopup] = useState(null) // null | 'elphaba' | 'glinda'
+  const [lastPopup, setLastPopup] = useState('elphaba') // 닫히는 동안 내용 유지
+  const popupRef = useRef(null)
+  const masks = { elphaba: useAlphaMask(images.elphaba), glinda: useAlphaMask(images.glinda) }
 
   // 커서 버튼: 마우스를 부드럽게 따라옴
   const target = useRef({ x: 0, y: 0 })
@@ -160,39 +185,63 @@ export default function Chapter2Scene() {
     if (hoverRef.current === next) return
     hoverRef.current = next
     setHover(next)
-    if (next) setGrown((g) => (g.has(next) ? g : new Set(g).add(next)))
+    if (next) setCursorChar(next)
   }
 
   const onPointerMove = (e) => {
+    if (popupRef.current) return
     const r = stageRef.current.getBoundingClientRect()
     const sx = ((e.clientX - r.left) / r.width) * STAGE_W
     const sy = ((e.clientY - r.top) / r.height) * STAGE_H
     // 처음 들어올 땐 기본 크기 실루엣, hover 중엔 커진 실루엣으로 판정 (경계에서 깜빡임 방지)
-    const ch = CHARACTERS.elphaba
-    const box = hoverRef.current === 'elphaba' ? ch.hover : ch.base
-    const hit = hitTest(elphabaMask, box, sx, sy)
-    if (hit && hoverRef.current !== 'elphaba') {
+    // 지금 hover 중인 인물을 먼저 확인해 유지
+    const cur = hoverRef.current
+    const order = cur ? [cur, ...Object.keys(CHARACTERS).filter((w) => w !== cur)] : Object.keys(CHARACTERS)
+    const hit =
+      order.find((who) => {
+        const ch = CHARACTERS[who]
+        return hitTest(masks[who], hoverRef.current === who ? ch.hover : ch.base, sx, sy)
+      }) ?? null
+    if (hit && hoverRef.current !== hit) {
       // 커서가 엉뚱한 곳에서 날아오지 않도록 들어오는 지점에서 시작
       pos.current = { x: sx, y: sy }
     }
     target.current = { x: sx, y: sy }
-    updateHover(hit ? 'elphaba' : null)
+    updateHover(hit)
   }
 
-  const cursor = hover ? CHARACTERS[hover].cursor : CHARACTERS.elphaba.cursor
+  const openPopup = () => {
+    const who = hoverRef.current
+    if (!who || !POPUPS[who]) return
+    popupRef.current = who
+    setPopup(who)
+    setLastPopup(who)
+  }
+  // 닫기: 인물 누르기 전 상태로 (hover도 풀고, 다음 마우스 움직임부터 다시 판정)
+  const closePopup = useCallback(() => {
+    popupRef.current = null
+    setPopup(null)
+    hoverRef.current = null
+    setHover(null)
+  }, [])
+
+  const cursor = CHARACTERS[cursorChar].cursor
 
   return (
     <Scene
-      className={`chapter2-scene ${hover ? `c2-hover-${hover}` : ''} ${[...grown].map((c) => `c2-grown-${c}`).join(' ')}`}
+      className={`chapter2-scene ${hover ? `c2-hover-${hover}` : ''}`}
       label="Elphaba & Glinda"
       layers={sceneLayers}
       images={images}
       stageRef={stageRef}
     >
+      {/* Chapter 3 배경(위아래 장식물) 윗부분이 화면 맨 아래로 살짝 보임 (chapter 02-03.psd '장식물') */}
+      <img className="c2-next-deco" src={chapter3Bg} alt="" draggable="false" />
       <div
         className={`c2-hit ${hover ? 'is-hovering' : ''}`}
         onPointerMove={onPointerMove}
-        onPointerLeave={() => updateHover(null)}
+        onPointerLeave={() => !popupRef.current && updateHover(null)}
+        onClick={openPopup}
       />
       <img
         ref={cursorRef}
@@ -202,6 +251,7 @@ export default function Chapter2Scene() {
         style={{ width: `${(cursor.size / STAGE_W) * 100}%` }}
         draggable="false"
       />
+      <CharacterPopup data={POPUPS[lastPopup]} open={!!popup} images={images} onClose={closePopup} />
     </Scene>
   )
 }
