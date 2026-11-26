@@ -1,0 +1,127 @@
+/* ---------- 인물 hover 공통 ---------- */
+
+/* 가시가 뿌리에서부터 자라남: 원형 마스크 반경(--grow 0→1)을 키움 */
+@property --grow {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.chapter2-scene .thorn-grow {
+  --soft: 1.5cqw;
+  --grow: 0;
+  --edge: calc(var(--grow) * (var(--reach) + var(--soft)));
+  -webkit-mask-image: radial-gradient(circle at var(--rx) var(--ry), #000 calc(var(--edge) - var(--soft)), transparent var(--edge));
+  mask-image: radial-gradient(circle at var(--rx) var(--ry), #000 calc(var(--edge) - var(--soft)), transparent var(--edge));
+  transition: --grow 0.9s cubic-bezier(0.4, 0, 0.6, 1); /* hover 해제: 더 빠르게 움츠러듦 */
+}
+
+/* 기본 가시 → hover 가시: 제자리에서 커지며 펼쳐짐 */
+.chapter2-scene .thorn-morph {
+  transform-origin: 0 0;
+  transform: var(--rest-transform);
+  transition: transform 0.9s cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+/* hover 때만 나타나는 레이어 */
+.chapter2-scene .hover-fade {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+/* hover 때 사라지는 기본 레이어 / 어두워지는 반대편 인물 쪽 */
+.chapter2-scene [class*='hide-for-'] {
+  transition: opacity 0.8s ease;
+}
+.chapter2-scene [class*='dim-for-'] {
+  transition: filter 1s ease;
+}
+
+/* 인물: 흑백 → 컬러 + 커짐 */
+.chapter2-scene .char-inner {
+  position: absolute;
+  inset: 0;
+  transition: transform 1s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.chapter2-scene .char-inner img {
+  position: absolute;
+  inset: 0;
+}
+.chapter2-scene .char-color {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+/* 로고: 기존 로고 위에 색상 로고를 겹쳐 서서히 바뀜 */
+.chapter2-scene .logo-inner {
+  position: absolute;
+  inset: 0;
+  transition: transform 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.chapter2-scene .logo-inner img {
+  position: absolute;
+  inset: 0;
+}
+.chapter2-scene .logo-inner .logo-elphaba {
+  opacity: 0;
+  transition: opacity 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* hover 감지 영역 + 커서 버튼 */
+.chapter2-scene .c2-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+.chapter2-scene .c2-hit.is-hovering {
+  cursor: none;
+}
+.chapter2-scene .c2-cursor {
+  position: absolute;
+  z-index: 11;
+  aspect-ratio: 1;
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.chapter2-scene .c2-cursor.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* ---------- 엘파바 hover ---------- */
+.c2-hover-elphaba .elphaba-inner {
+  transform: var(--hover-transform); /* Chapter2Scene.jsx에서 PSD 박스로 계산 */
+}
+.c2-hover-elphaba .elphaba-inner .char-color {
+  opacity: 1;
+}
+/* 가시: 처음 hover 때 자라나서 hover를 풀어도 그대로 남음 (c2-grown-*)
+   hover-only 조각은 hover 중에만 */
+.c2-grown-elphaba .thorn-morph.for-elphaba {
+  transform: none;
+  transition: transform 2.2s cubic-bezier(0.25, 0.6, 0.3, 1) var(--grow-delay);
+}
+.c2-grown-elphaba .thorn-grow.for-elphaba:not(.hover-only),
+.c2-hover-elphaba .thorn-grow.for-elphaba.hover-only {
+  --grow: 1;
+  transition: --grow 2.2s cubic-bezier(0.25, 0.6, 0.3, 1) var(--grow-delay);
+}
+.c2-hover-elphaba .hover-fade.for-elphaba {
+  opacity: var(--o);
+}
+/* 기본 가시: 새 가시가 거의 다 자랄 때까지 유지했다가 사라짐 (모양이 달라 겹치면 비어 보임) */
+.c2-grown-elphaba .hide-for-elphaba {
+  opacity: 0;
+  transition: opacity 0.8s ease 1.3s;
+}
+/* PSD '색조/채도 1' (채도 -20, 밝기 -10) — 글린다 쪽이 살짝 가라앉음 */
+.c2-hover-elphaba .dim-for-elphaba {
+  filter: saturate(0.8) brightness(0.9);
+}
+.c2-hover-elphaba .logo-inner {
+  transform: var(--hover-transform); /* layers.js LOGO_ELPHABA */
+}
+.c2-hover-elphaba .logo-inner .logo-elphaba {
+  opacity: 1;
+}
