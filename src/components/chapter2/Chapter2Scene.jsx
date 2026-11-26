@@ -30,13 +30,35 @@ const logoInnerStyle = {
   '--hover-glinda': logoTransform(LOGOS.glinda),
 }
 
+// 인물 그림자: hover 위치 기준 박스를 기본 박스 안 좌표로 되돌려 둠 → 인물과 같이 커지면 PSD 위치에 맞음
+function charShadowStyle({ base, hover, shadow }) {
+  const s = hover.w / base.w
+  const ox = (hover.x - s * base.x) / (1 - s)
+  const oy = (hover.y - s * base.y) / (1 - s)
+  const x = ox + (shadow.x - ox) / s
+  const y = oy + (shadow.y - oy) / s
+  return {
+    left: pct(((x - base.x) / base.w) * 100),
+    top: pct(((y - base.y) / base.h) * 100),
+    width: pct((shadow.w / s / base.w) * 100),
+    height: pct((shadow.h / s / base.h) * 100),
+    '--o': shadow.opacity,
+  }
+}
+
 // 인물 레이어: 흑백 이미지 위에 컬러 이미지를 겹쳐 두고 hover 때 컬러로 + 커짐
-const charContent = (name, alt) => (
-  <div className={`char-inner ${name}-inner`} style={charTransform(CHARACTERS[name])}>
-    <img src={images[name]} alt={alt} draggable="false" />
-    <img src={images[`${name}_color`]} alt="" className="char-color" draggable="false" />
-  </div>
-)
+const charContent = (name, alt) => {
+  const ch = CHARACTERS[name]
+  return (
+    <div className={`char-inner ${name}-inner`} style={charTransform(ch)}>
+      {ch.shadow && (
+        <img src={images[ch.shadow.name]} alt="" className="char-shadow" style={charShadowStyle(ch)} draggable="false" />
+      )}
+      <img src={images[name]} alt={alt} draggable="false" />
+      <img src={images[`${name}_color`]} alt="" className="char-color" draggable="false" />
+    </div>
+  )
+}
 
 // 리본이 펼쳐지기 시작하는 쪽 (펼쳐지는 방향의 반대편)
 const UNFURL_ORIGIN = { 'to left': '100% 50%', 'to right': '0% 50%', 'to bottom': '50% 0%' }
@@ -71,6 +93,7 @@ const sceneLayers = layers.map((l) => {
     style['--rest-transform'] = `translate(${tx}%, ${ty}%) matrix(${a}, ${b}, ${c}, ${d}, 0, 0)`
   }
   if (l.pop) cls.push('gh-pop')
+  if (l.origin) style.transformOrigin = `${l.origin[0]}% ${l.origin[1]}%`
   if (l.unfurl) {
     cls.push('gh-unfurl')
     style['--dir'] = l.unfurl

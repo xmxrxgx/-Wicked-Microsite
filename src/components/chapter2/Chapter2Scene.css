@@ -45,6 +45,13 @@
   position: absolute;
   inset: 0;
 }
+/* 인물 그림자: 평소엔 숨김, hover 때 나타남 (위치/크기는 Chapter2Scene.jsx) */
+.chapter2-scene .char-inner .char-shadow {
+  inset: auto;
+  max-width: none;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
 .chapter2-scene .char-color {
   opacity: 0;
   transition: opacity 1s ease;
@@ -78,6 +85,7 @@
   aspect-ratio: 1920 / 980;
   height: auto;
   top: calc(min(51.0417cqw, 100svh) - 3.125cqw);
+  filter: brightness(0.9); /* Chapter 3 무대 틀과 같은 밝기 (PSD 'black 10%') → 이어질 때 밝기 차이 없음 */
   pointer-events: none;
   user-select: none;
 }
@@ -147,6 +155,9 @@
 }
 .c2-hover-glinda .glinda-inner .char-color {
   opacity: 1;
+}
+.c2-hover-glinda .glinda-inner .char-shadow {
+  opacity: var(--o);
 }
 .c2-hover-glinda .logo-inner {
   transform: var(--hover-glinda);

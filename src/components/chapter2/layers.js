@@ -41,25 +41,25 @@ const G = { for: 'glinda', dimFor: 'elphaba' }
 
 // 글린다 뒤 꾸밈 요소 — 기존 한 장(glinda_deco)을 조각으로 나눔
 const GH_DECO = [
-  { name: 'gh_deco_bubble_1', x: 1670, y: 588, w: 84, h: 84, rest: [0.95238, 0, 0, 0.95238, -1.1905, -1.1905], delay: 0.1 },
-  { name: 'gh_deco_bubble_2', x: 1771, y: 825, w: 174, h: 174, rest: [0.95977, 0, 0, 0.95977, -3.4483, -6.8966], delay: 0.15 },
+  { name: 'gh_deco_bubble_1', x: 1663, y: 566, w: 102, h: 106, rest: [0.95238, 0, 0, 0.95238, -0.6536, 0.0449], delay: 0.1 },
+  { name: 'gh_deco_bubble_2', x: 1771, y: 805, w: 198, h: 235, rest: [0.95977, 0, 0, 0.95977, -3.0303, -4.764], delay: 0.15 },
   { name: 'gh_deco_light_1', x: 1421, y: 273, w: 45, h: 45 },
-  { name: 'gh_deco_ribbon_mid2', x: 1824, y: 110, w: 248, h: 85, rest: [0.95737, 0, 0, 0.95737, -3.1457, 22.2933], delay: 0.1 },
+  { name: 'gh_deco_ribbon_mid2', x: 1824, y: 99, w: 248, h: 99, rest: [0.95737, 0, 0, 0.95737, -3.1457, 19.6144], delay: 0.1 },
   // 열기구: 화면 오른쪽 밖에서 150px 안쪽으로 들어옴
-  { name: 'gh_balloon_1', x: 1697, y: 45, w: 106, h: 170, rest: [1, 0, 0, 1, 141.5094, 0], delay: 0 },
-  { name: 'gh_balloon_3', x: 1847, y: 115, w: 49, h: 78, rest: [1, 0, 0, 1, 306.1224, 0], delay: 0.15 },
-  { name: 'gh_balloon_2', x: 1659, y: 250, w: 60, h: 95, rest: [1, 0, 0, 1, 250, 0], delay: 0.08 },
+  { name: 'gh_balloon_1', x: 1658, y: 36, w: 145, h: 202, rest: [1, 0, 0, 1, 103.448, 0], delay: 0 },
+  { name: 'gh_balloon_3', x: 1832, y: 82, w: 64, h: 121, rest: [1, 0, 0, 1, 234.375, 0], delay: 0.15 },
+  { name: 'gh_balloon_2', x: 1645, y: 250, w: 74, h: 106, rest: [1, 0, 0, 1, 202.703, 0], delay: 0.08 },
   // 새로 생긴 리본 2개 + 비눗방울
-  { name: 'gh_ribbon_mid', x: 1478, y: 351, w: 159, h: 202, unfurl: 'to bottom', delay: 0.45, newFor: true },
-  { name: 'gh_ribbon_top', x: 1414, y: 168, w: 295, h: 170, unfurl: 'to right', delay: 0.3, newFor: true },
-  { name: 'gh_deco_bubble_3', x: 1210, y: 360, w: 198, h: 198, pop: true, delay: 0.35, newFor: true },
+  { name: 'gh_ribbon_mid', x: 1455, y: 344, w: 182, h: 215, unfurl: 'to bottom', delay: 0.45, newFor: true },
+  { name: 'gh_ribbon_top', x: 1406, y: 136, w: 303, h: 222, unfurl: 'to right', delay: 0.3, newFor: true },
+  { name: 'gh_deco_bubble_3', x: 1159, y: 313, w: 249, h: 269, pop: true, delay: 0.35, newFor: true },
 ].map(({ newFor, ...t }) => (newFor || t.rest ? { ...t, ...G } : { ...t, dimFor: 'elphaba' }))
 
 const GH_BUBBLES = [
-  { name: 'gh_bubble_big', x: 1891, y: 335, w: 216, h: 216, rest: [0.87963, 0, 0, 0.87963, -18.5185, 11.1111], delay: 0.1 },
-  { name: 'gh_bubble_a', x: 1526, y: 76, w: 131, h: 131, pop: true, delay: 0.25 },
-  { name: 'gh_bubble_b', x: 1137, y: 170, w: 93, h: 93, pop: true, delay: 0.5 },
-  { name: 'gh_bubble_c', x: 1049, y: 706, w: 131, h: 132, pop: true, delay: 0.65 },
+  { name: 'gh_bubble_big', x: 1829, y: 292, w: 278, h: 327, rest: [0.87963, 0, 0, 0.87963, -11.704, 8.9223], delay: 0.1 },
+  { name: 'gh_bubble_a', x: 1464, y: 35, w: 224, h: 228, pop: true, delay: 0.25 },
+  { name: 'gh_bubble_b', x: 1055, y: 138, w: 182, h: 210, pop: true, delay: 0.5 },
+  { name: 'gh_bubble_c', x: 1002, y: 677, w: 256, h: 225, pop: true, delay: 0.65 },
 ].map((t) => ({ ...t, ...G }))
 
 // '빛' 그룹(핀 라이트)에 새로 생긴 반짝이 3개 — 기존 light와 같은 방식(lighten)
@@ -68,6 +68,13 @@ const GH_LIGHTS = [
   { name: 'gh_light_1', x: 1535, y: 481, w: 45, h: 45, delay: 0.5 },
   { name: 'gh_light_2', x: 1177, y: 648, w: 45, h: 45, delay: 0.85 },
 ].map((t) => ({ ...t, ...G, blend: 'lighten', pop: true }))
+
+// 새 반짝이 그림자: 반짝이는 lighten이라 그림자를 합칠 수 없어 따로 둠 — 같은 시간에, 반짝이 중심(origin %)에서 생겨남
+const GH_LIGHT_SHADOWS = [
+  { name: 'gh_light_0_shadow', x: 1100, y: 341, w: 81, h: 176, origin: [46.91, 60.23], delay: 0.7 },
+  { name: 'gh_light_1_shadow', x: 1499, y: 448, w: 89, h: 111, origin: [65.73, 50.0], delay: 0.5 },
+  { name: 'gh_light_2_shadow', x: 1146, y: 641, w: 110, h: 103, origin: [48.64, 28.64], delay: 0.85 },
+].map((t) => ({ ...t, ...G, pop: true }))
 
 export const layers = [
   { name: 'bg', x: 0, y: 0, w: 1920, h: 980 },
@@ -85,11 +92,10 @@ export const layers = [
   ...EH_THORNS,
   // 글린다 hover PSD에는 달이 없음 → 글린다 hover 때 사라짐
   { name: 'moon', x: 339, y: 39, w: 111, h: 151, hideFor: 'glinda' },
-  // 그림자 레이어들은 기본 / 글린다 hover 버전을 교차 전환 (hideFor ↔ fade)
-  { name: 'glinda_shadow', x: 1407, y: 286, w: 513, h: 694, dimFor: 'elphaba', hideFor: 'glinda' },
-  { name: 'gh_shadow', x: 1198, y: 36, w: 722, h: 944, fade: true, ...G },
+  // 그림자: 요소별로 나눠 각 요소 이미지에 합쳐 둠 → 요소와 함께 움직이고 생겨남
+  //   여기 남은 건 움직이지 않는 '빛 1'의 그림자 (PSD '그림자' 중 일부)
+  { name: 'glinda_shadow', x: 1407, y: 286, w: 109, h: 117, dimFor: 'elphaba' },
   ...GH_DECO,
-  { name: 'gh_glinda_shadow', x: 1075, y: 171, w: 849, h: 809, opacity: 0.702, fade: true, ...G },
 
   // 스마트 오브젝트 원본(고해상도)을 변형 박스에 맞춤
   // 인물: PSD '엘파바 채도' / '글린다 채도'(채도 -70)를 이미지에 적용해 둠
@@ -107,18 +113,19 @@ export const layers = [
   { name: 'eh_fog', x: 0, y: 0, w: 980, h: 980, fade: true, for: 'elphaba' },
   { name: 'eh_fog2', x: 10, y: 79, w: 825, h: 846, fade: true, for: 'elphaba' },
 
-  { name: 'bubble_shadow', x: 1114, y: 100, w: 806, h: 880, dimFor: 'elphaba', hideFor: 'glinda' },
-  { name: 'gh_bubble_shadow', x: 1002, y: 35, w: 918, h: 945, fade: true, ...G },
+  // 기본 글린다 몸 쪽에 드리운 옅은 그림자 (PSD '그림자_비눗방울' 중 비눗방울 몫을 뺀 나머지) — hover 땐 커진 글린다 그림자로 바뀜
+  { name: 'bubble_shadow', x: 1114, y: 150, w: 803, h: 487, dimFor: 'elphaba', hideFor: 'glinda' },
   ...GH_BUBBLES,
-  { name: 'light_shadow', x: 1744, y: 39, w: 176, h: 689, dimFor: 'elphaba', hideFor: 'glinda' },
-  { name: 'gh_light_shadow', x: 1100, y: 39, w: 820, h: 693, fade: true, ...G },
+  // 기존 반짝이 3개의 그림자 (PSD '그림자_ 빛' 중 일부) + 새 반짝이 그림자는 반짝이와 함께 톡 생겨남
+  { name: 'light_shadow', x: 1744, y: 219, w: 161, h: 508, dimFor: 'elphaba' },
+  ...GH_LIGHT_SHADOWS,
   // PSD '빛' 그룹은 핀 라이트 — 픽셀을 2c-1로 변환해 lighten으로 동일하게 재현
   { name: 'light', x: 1764, y: 71, w: 156, h: 637, blend: 'lighten', dimFor: 'elphaba' },
   ...GH_LIGHTS,
   // 긴 리본: 기존 리본(긴 리본 2)은 살짝 커지고, 그 끝에서 글린다 앞을 가로지르는 큰 리본이 펼쳐짐
   { name: 'gh_ribbon_shadow', x: 1037, y: 597, w: 896, h: 336, opacity: 0.6, unfurl: 'to left', delay: 0.35, ...G },
-  { name: 'gh_ribbon_long', x: 1031, y: 604, w: 788, h: 186, unfurl: 'to left', delay: 0.3, ...G },
-  { name: 'gh_ribbon_long2', x: 1808, y: 320, w: 527, h: 617, rest: [0.94757, 0, 0, 0.94757, -1.2436, 2.6172], delay: 0, ...G },
+  { name: 'gh_ribbon_long', x: 1005, y: 549, w: 878, h: 258, unfurl: 'to left', delay: 0.3, ...G },
+  { name: 'gh_ribbon_long2', x: 1808, y: 320, w: 527, h: 643, rest: [0.94757, 0, 0, 0.94757, -1.2436, 2.5114], delay: 0, ...G },
 
   { name: 'grain', x: 0, y: 0, w: 1920, h: 980, blend: 'overlay', opacity: 0.2 },
 ]
@@ -138,6 +145,8 @@ export const CHARACTERS = {
     hover: { x: 1049.88, y: 103.6, w: 860.12, h: 1056.4 },
     // 커서 버튼: 엘파바와 같은 크기 (300×300 PSD → 180×180)
     cursor: { name: 'gh_cursor', size: 180 },
+    // hover 때 글린다 뒤에 생기는 그림자 (PSD '그림자_글린다', hover 위치 기준) — 글린다와 함께 커짐
+    shadow: { name: 'gh_glinda_shadow', x: 1075, y: 171, w: 849, h: 809, opacity: 0.702 },
   },
 }
 
