@@ -49,6 +49,8 @@ export const layers = [
 
   // 성
   { name: 'castle_back', x: 285, y: 425, w: 1335, h: 384, anim: 'fade', delay: T.castleLeft },
+  // castle_back에서 잘라낸 가운데 뒤 진초록 성 — 맨 마지막 성(castle_mid)과 함께 등장
+  { name: 'castle_back_center', x: 790, y: 425, w: 89, h: 223, anim: 'castle', delay: T.castleMid },
   { name: 'castle_mid', x: 855, y: 143, w: 262, h: 543, anim: 'castle', delay: T.castleMid },
   { name: 'tower_glow', x: 588, y: 50, w: 732, h: 634, blend: 'screen', anim: 'fade', delay: T.lights },
   { name: 'castle_left', x: 437, y: 295, w: 387, h: 499, anim: 'castle', delay: T.castleLeft },
