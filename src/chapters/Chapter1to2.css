@@ -1,0 +1,62 @@
+.t12 {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Chapter 1이 높이를 정하고, Chapter 2는 같은 자리에 겹쳐 둠 */
+.t12-ch2 {
+  position: absolute;
+  inset: 0;
+}
+
+/* 성문 쪽으로 확대 (성문 위치 = 965/1920, 700/980) */
+.chapter1-scene .scene-stage {
+  transform-origin: 50.3% 71.4%;
+  will-change: transform;
+}
+.chapter2-scene .scene-stage {
+  transform-origin: 50% 70%;
+}
+
+/* 성문 빛 */
+.t12-flash {
+  position: absolute;
+  inset: -20%;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 60%, #fffbe6 0%, #e9ff9c 30%, rgba(200, 245, 106, 0.85) 50%, rgba(200, 245, 106, 0) 75%);
+}
+
+/* 구름 커튼: 왼쪽 초록 / 오른쪽 분홍 — 닫히면 가운데에서 겹쳐 화면을 완전히 덮음 */
+.t12-curtain {
+  position: absolute;
+  top: -5%;
+  bottom: -5%;
+  width: 56%;
+  z-index: 4;
+  pointer-events: none;
+}
+.t12-curtain.left { left: 0; }
+.t12-curtain.right { right: 0; transform: scaleX(-1); } /* 좌우 반전 (xPercent는 GSAP이 별도 관리) */
+.t12-curtain-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--body);
+}
+.t12-curtain-edge {
+  position: absolute;
+  top: 0;
+  left: calc(100% - 1px);
+  height: 100%;
+  width: auto;
+  aspect-ratio: 260 / 1200;
+  overflow: visible;
+}
+.t12-curtain-grain {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+}

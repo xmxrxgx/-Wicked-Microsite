@@ -1,0 +1,22 @@
+/* 1920×980 디자인 비율 그대로, 화면 너비에 맞춰 축소/확대 */
+.scene {
+  position: relative;
+  overflow: hidden;
+}
+.scene-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1920 / 980;
+  isolation: isolate;
+}
+.scene-layer {
+  position: absolute;
+  opacity: var(--o);
+  pointer-events: none;
+  user-select: none;
+}
+.scene-layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
