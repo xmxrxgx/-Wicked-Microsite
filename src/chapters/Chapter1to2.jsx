@@ -5,12 +5,16 @@ import Chapter1Scene from '../components/chapter1/Chapter1Scene.jsx'
 import { INTRO_DURATION } from '../components/chapter1/layers.js'
 import Chapter2Scene from '../components/chapter2/Chapter2Scene.jsx'
 import CloudCurtain from './CloudCurtain.jsx'
+import { chapterAfterTrack, chapterTop, readSavedChapter, saveChapterOnLeave } from './chapterRestore.js'
 import './Chapter1to2.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
 // 커튼이 화면 밖으로 완전히 빠지는 거리 (커튼 너비 대비 %, 구름 테두리 포함)
 const OFF = 135
+// 타임라인 시점: Chapter 1 → 2 장면 교체 / Chapter 2 완성(로고 등장 끝)
+const SWAP_AT = 3.6
+const CH2_AT = 6.9
 
 // Chapter 1 → 2: 화면을 고정한 채 스크롤에 맞춰
 // ① 성문 쪽으로 확대 → ② 초록/분홍 구름이 양옆에서 닫힘 + 성문 빛 →
@@ -18,14 +22,16 @@ const OFF = 135
 export default function Chapter1to2() {
   const root = useRef(null)
   const unlockRef = useRef(null)
-  const [introDone, setIntroDone] = useState(false)
+  // 새로고침 전에 보던 챕터 (2 이상이면 Chapter 1 인트로 없이 그 챕터에서 시작)
+  const [restoreTo] = useState(readSavedChapter)
+  const [introDone, setIntroDone] = useState(restoreTo >= 2)
 
   // 인트로(로고 등장)가 끝날 때까지 스크롤 잠금
   useEffect(() => {
+    if (restoreTo >= 2) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    // 새로고침 시 이전 스크롤 위치로 돌아가지 않고 항상 맨 위에서 시작
-    history.scrollRestoration = 'manual'
+    // Chapter 1에서 새로고침하면 맨 위에서 인트로부터 다시 시작
     window.scrollTo(0, 0)
 
     // 레이아웃(스크롤바)은 그대로 두고 스크롤 입력만 막음
@@ -56,11 +62,12 @@ export default function Chapter1to2() {
       clearTimeout(fallback)
       removeBlockers()
     }
-  }, [])
+  }, [restoreTo])
 
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
+    let unsave = null
     const ctx = gsap.context(() => {
       gsap.set('.chapter2-scene', { autoAlpha: 0 })
       // 커튼 대기 위치: 구름 테두리까지 화면 밖으로
@@ -105,10 +112,33 @@ export default function Chapter1to2() {
       // ④ Chapter 2를 다 본 뒤 더 스크롤하면 Chapter 3 장식물 윗부분이 아래에서 살짝 올라옴 (chapter 02-03.psd)
       //    장식물 높이 980 중 60px만큼(6.122%) 화면 밖 → 제자리. 이후 고정이 풀리며 Chapter 3로 이어짐
       tl.fromTo('.chapter2-scene .c2-next-deco', { yPercent: (60 / 980) * 100 }, { yPercent: 0, ease: 'power1.out', duration: 0.9 }, 7)
+
+      const st = tl.scrollTrigger
+      const progressAt = (t) => t / tl.duration()
+
+      // 새로고침 대비: 지금 보고 있는 챕터
+      //   고정 구간 안에서는 장면 교체 전 = Chapter 1, 후 = Chapter 2 / 그 아래는 화면 가운데를 넘은 챕터
+      unsave = saveChapterOnLeave(() => {
+        if (window.scrollY < st.end) return st.progress < progressAt(SWAP_AT) ? 1 : 2
+        return chapterAfterTrack() ?? 2
+      })
+
+      // 새로고침 전 챕터의 시작 위치로 바로 이동 (전환 애니메이션을 다시 보여 주지 않도록 타임라인도 그 자리로)
+      //   ScrollTrigger는 페이지 로드 뒤에야 start/end를 계산하므로, 고정 구간 위치는 DOM에서 직접 구함
+      if (restoreTo >= 2) {
+        const start = root.current.getBoundingClientRect().top + window.scrollY
+        const end = start + root.current.offsetHeight - window.innerHeight
+        const y = restoreTo === 2 ? start + (end - start) * progressAt(CH2_AT) : chapterTop(restoreTo)
+        window.scrollTo(0, y)
+        tl.progress(Math.min(1, Math.max(0, (y - start) / (end - start))))
+      }
     }, root)
 
-    return () => ctx.revert()
-  }, [])
+    return () => {
+      unsave?.()
+      ctx.revert()
+    }
+  }, [restoreTo])
 
   return (
     <div ref={root} className="t12-track">
