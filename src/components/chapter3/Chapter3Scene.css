@@ -1,0 +1,166 @@
+/* Chapter 3 — 인형극 무대. 크기 단위는 스테이지 너비 기준 cqw (Chapter3Scene.jsx) */
+
+/* Chapter 2와 같은 너비 규칙(Chapter1to2.css .t12-scene > .scene)으로 맞춰
+   Chapter 2 끝에서 보였던 장식물 윗부분 60px 위에 정확히 겹쳐 이어짐 */
+.c3-section {
+  --c3-w: max(100vw, 100svh * 1920 / 980);
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  margin-top: calc(var(--c3-w) * -60 / 1920);
+}
+.chapter3-scene {
+  width: var(--c3-w);
+  margin-left: calc((100% - var(--c3-w)) / 2);
+}
+
+.chapter3-scene .c3-layer,
+.chapter3-scene .c3-text,
+.chapter3-scene .c3-narration,
+.chapter3-scene .c3-under,
+.chapter3-scene .c3-ribbon {
+  position: absolute;
+}
+.chapter3-scene .c3-under,
+.chapter3-scene .c3-ribbon,
+.chapter3-scene .c3-narration {
+  inset: 0;
+}
+.chapter3-scene img.c3-layer {
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Chapter 2 → 3 이음새: 무대 틀 아래 장면(배경·인물·해설)을 위에서 60px × --c3-seam 만큼 잘라 둠
+   → 넘어오는 동안 장식물 윗부분 틈으로 Chapter 2가 비치고, 다 올라오면 PSD 그대로 (Chapter3Scene.jsx) */
+.chapter3-scene .c3-under {
+  clip-path: inset(calc(var(--c3-seam, 0) * 3.125cqw) 0 0 0);
+}
+
+/* 무대 틀: PSD에서 black 10%가 클리핑되어 살짝 어두움 */
+.chapter3-scene .c3-frame {
+  filter: brightness(0.9);
+}
+
+/* ---------- 등장 연출 ----------
+   ① 인물: 무대 밖(--from-x)에서 수평으로 천천히 들어와 PSD 위치에 멈춤
+   ② 인물이 멈추는 순간 리본 타이틀은 위에서, 해설 박스는 아래에서 등장
+   장면에서 빠질 때(다른 ACT 선택)는 짧게 되돌아감 */
+.chapter3-scene .c3-enter {
+  translate: var(--from-x) 0;
+  transition: translate 0.6s ease-in;
+}
+.chapter3-scene .is-entered .c3-enter {
+  translate: 0 0;
+  transition: translate 3s cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+.chapter3-scene .c3-ribbon,
+.chapter3-scene .c3-narration {
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.6s ease-in;
+}
+.chapter3-scene .c3-ribbon {
+  transform: translateY(-15cqw);
+}
+.chapter3-scene .c3-narration {
+  transform: translateY(17cqw);
+}
+.chapter3-scene .is-entered .c3-ribbon,
+.chapter3-scene .is-entered .c3-narration {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s ease 2.6s,
+    transform 1s cubic-bezier(0.2, 0.8, 0.3, 1) 2.6s;
+}
+
+/* ---------- 텍스트 ---------- */
+.chapter3-scene .c3-text {
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: -0.025em; /* PSD 자간 -25 */
+  pointer-events: none;
+}
+.chapter3-scene .c3-act,
+.chapter3-scene .c3-title {
+  font-family: 'Cormorant Garamond', serif;
+}
+.chapter3-scene .c3-act {
+  font-weight: 500;
+  font-variant-numeric: oldstyle-nums;
+}
+.chapter3-scene .c3-title {
+  font-style: italic;
+  font-weight: 700;
+}
+.chapter3-scene .c3-ribbon-act {
+  color: #e2ba74;
+}
+.chapter3-scene .c3-ribbon-title {
+  color: #fff0d4;
+}
+.chapter3-scene .c3-narration-text {
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 400;
+  color: #e8dcc4;
+}
+
+/* ---------- ACT 장면 전환 ----------
+   새 장면이 위에서 서서히 나타나고, 이전 장면은 다 덮인 뒤에 사라짐 (중간에 어두워지지 않게) */
+.chapter3-scene .c3-act-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0s linear 0.8s;
+}
+.chapter3-scene .c3-act-scene.is-active {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+
+/* ---------- 하단 ACT 버튼 ----------
+   default / hover / active 이미지 3장을 겹쳐 두고 상태에 맞는 것만 보임 */
+.chapter3-scene .c3-buttons {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.chapter3-scene .c3-btn {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.chapter3-scene .c3-btn img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.25s ease;
+}
+.chapter3-scene .c3-btn .c3-btn-hover,
+.chapter3-scene .c3-btn .c3-btn-active {
+  opacity: 0;
+}
+.chapter3-scene .c3-btn:hover .c3-btn-hover,
+.chapter3-scene .c3-btn:focus-visible .c3-btn-hover {
+  opacity: 1;
+}
+.chapter3-scene .c3-btn.is-active .c3-btn-active {
+  opacity: 1;
+}
+.chapter3-scene .c3-btn.is-active {
+  cursor: default;
+}
+.chapter3-scene .c3-btn:focus-visible {
+  outline: none;
+}
