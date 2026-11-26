@@ -5,9 +5,9 @@ const pct = (v, total) => `${(v / total) * 100}%`
 
 // PSD 레이어를 1920×980 스테이지 위에 좌표 그대로 쌓는 공통 장면
 // layer: { name, x, y, w, h, blend?, opacity?, filter?, anim?, delay?, float?, style? }
-export default function Scene({ layers, images, className = '', label }) {
+export default function Scene({ layers, images, className = '', label, onAnimationEnd }) {
   return (
-    <div className={`scene ${className}`} aria-label={label}>
+    <div className={`scene ${className}`} aria-label={label} onAnimationEnd={onAnimationEnd}>
       <div className="scene-stage">
         {layers.map((l) => (
           <div

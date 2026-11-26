@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Chapter1Scene from '../components/chapter1/Chapter1Scene.jsx'
+import { INTRO_DURATION } from '../components/chapter1/layers.js'
 import Chapter2Scene from '../components/chapter2/Chapter2Scene.jsx'
-import grain from '../assets/chapter2/grain.webp'
 import CloudCurtain from './CloudCurtain.jsx'
 import './Chapter1to2.css'
 
@@ -17,6 +17,46 @@ const OFF = 135
 // ③ 구름이 갈라지며 Chapter 2 등장
 export default function Chapter1to2() {
   const root = useRef(null)
+  const unlockRef = useRef(null)
+  const [introDone, setIntroDone] = useState(false)
+
+  // 인트로(로고 등장)가 끝날 때까지 스크롤 잠금
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    // 새로고침 시 이전 스크롤 위치로 돌아가지 않고 항상 맨 위에서 시작
+    history.scrollRestoration = 'manual'
+    window.scrollTo(0, 0)
+
+    // 레이아웃(스크롤바)은 그대로 두고 스크롤 입력만 막음
+    const SCROLL_KEYS = new Set([' ', 'Spacebar', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'])
+    const block = (e) => e.preventDefault()
+    const blockKeys = (e) => SCROLL_KEYS.has(e.key) && e.preventDefault()
+    const stayTop = () => window.scrollY !== 0 && window.scrollTo(0, 0) // 스크롤바 드래그 등
+    window.addEventListener('wheel', block, { passive: false })
+    window.addEventListener('touchmove', block, { passive: false })
+    window.addEventListener('keydown', blockKeys)
+    window.addEventListener('scroll', stayTop)
+
+    const removeBlockers = () => {
+      window.removeEventListener('wheel', block)
+      window.removeEventListener('touchmove', block)
+      window.removeEventListener('keydown', blockKeys)
+      window.removeEventListener('scroll', stayTop)
+    }
+    const unlock = () => {
+      removeBlockers()
+      setIntroDone(true)
+    }
+    unlockRef.current = unlock
+    // 로고 애니메이션 종료 이벤트가 오지 않는 경우(탭 비활성 등) 대비
+    const fallback = setTimeout(unlock, (INTRO_DURATION + 0.5) * 1000)
+
+    return () => {
+      clearTimeout(fallback)
+      removeBlockers()
+    }
+  }, [])
 
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -29,54 +69,58 @@ export default function Chapter1to2() {
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
+        // 고정은 CSS sticky로 처리 (GSAP pin은 장면을 DOM에서 옮겨 CSS 인트로 애니메이션을 재시작시킴)
+        // 전환에 쓰이는 스크롤 길이는 Chapter1to2.css의 .t12-track 높이로 조정
         scrollTrigger: {
           trigger: root.current,
           start: 'top top',
-          end: '+=300%', // 전환에 쓰이는 스크롤 길이 (화면 높이의 3배)
+          end: 'bottom bottom',
           scrub: 1,
-          pin: true,
-          anticipatePin: 1,
         },
       })
 
       // ① 성문(1920×980 기준 x 965, y 700)을 향해 확대
-      tl.to('.chapter1-scene .scene-stage', { scale: 3.2, ease: 'power2.in', duration: 4 }, 0)
+      // (원본 해상도 한계로 2.6배 이상은 흐려짐)
+      tl.to('.chapter1-scene .scene-stage', { scale: 2.6, ease: 'power2.in', duration: 3.6 }, 0)
 
       // ② 구름 커튼 닫힘 + 성문 빛
       tl.fromTo('.t12-flash', { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1.3, duration: 1.4 }, 2.2)
-        .to('.t12-curtain.left', { xPercent: 0, ease: 'power2.inOut', duration: 1.6 }, 2)
-        .to('.t12-curtain.right', { xPercent: 0, ease: 'power2.inOut', duration: 1.6 }, 2)
+        .to('.t12-curtain.left', { xPercent: 0, ease: 'power1.in', duration: 1.6 }, 2)
+        .to('.t12-curtain.right', { xPercent: 0, ease: 'power1.in', duration: 1.6 }, 2)
 
       // 장면 교체 (빛과 구름에 가려진 순간)
-      tl.set('.chapter1-scene', { autoAlpha: 0 }, 3.8)
-        .set('.chapter2-scene', { autoAlpha: 1 }, 3.8)
-        .set('.t12-flash', { opacity: 0 }, 3.8)
+      tl.set('.chapter1-scene', { autoAlpha: 0 }, 3.6)
+        .set('.chapter2-scene', { autoAlpha: 1 }, 3.6)
+        .set('.t12-flash', { opacity: 0 }, 3.6)
 
       // ③ 구름이 갈라지며 Chapter 2 등장
-      tl.to('.t12-curtain.left', { xPercent: -OFF, ease: 'power2.inOut', duration: 2.2 }, 3.8)
-        .to('.t12-curtain.right', { xPercent: OFF, ease: 'power2.inOut', duration: 2.2 }, 3.8)
-        .from('.chapter2-scene .scene-stage', { scale: 1.2, ease: 'power2.out', duration: 3 }, 3.8)
-        .from('.chapter2-scene .layer-elphaba', { xPercent: -15, autoAlpha: 0, ease: 'power2.out', duration: 1.8 }, 5.3)
-        .from('.chapter2-scene .layer-glinda', { xPercent: 15, autoAlpha: 0, ease: 'power2.out', duration: 1.8 }, 5.3)
-        .from('.chapter2-scene .layer-logo', { yPercent: 12, autoAlpha: 0, ease: 'power2.out', duration: 1.5 }, 6.3)
+      // 커튼은 닫히자마자 바로 열림 (닫힌 채 멈춰 보이는 구간 없이)
+      tl.to('.t12-curtain.left', { xPercent: -OFF, ease: 'power1.out', duration: 2.2 }, 3.65)
+        .to('.t12-curtain.right', { xPercent: OFF, ease: 'power1.out', duration: 2.2 }, 3.65)
+        .from('.chapter2-scene .scene-stage', { scale: 1.2, ease: 'power2.out', duration: 3 }, 3.6)
+        // 인물: 투명도/이동 없이 살짝 크게 → 제자리 (인물 뒤에 가려진 배경 경계가 드러나지 않도록)
+        .from('.chapter2-scene :is(.layer-elphaba, .layer-glinda)', { scale: 1.08, ease: 'power2.out', duration: 2.4 }, 4.2)
+        .from('.chapter2-scene .layer-logo', { yPercent: 12, autoAlpha: 0, ease: 'power2.out', duration: 1.5 }, 5.4)
     }, root)
 
     return () => ctx.revert()
   }, [])
 
   return (
-    <div ref={root} className="t12">
-      <section id="chapter-1" className="t12-scene t12-ch1">
-        <Chapter1Scene />
-      </section>
-      <section id="chapter-2" className="t12-scene t12-ch2">
-        <Chapter2Scene />
-      </section>
+    <div ref={root} className="t12-track">
+      <div className="t12">
+        <section id="chapter-1" className="t12-scene t12-ch1">
+          <Chapter1Scene onIntroEnd={() => unlockRef.current?.()} flat={introDone} />
+        </section>
+        <section id="chapter-2" className="t12-scene t12-ch2">
+          <Chapter2Scene />
+        </section>
 
-      <div className="t12-flash" aria-hidden="true" />
-      {/* 색상은 Chapter 2 초록/분홍 구름에서 추출 */}
-      <CloudCurtain side="left" body="#22a862" rim="#a6e35a" grain={grain} />
-      <CloudCurtain side="right" body="#fa8b9b" rim="#ffc6a8" grain={grain} />
+        <div className="t12-flash" aria-hidden="true" />
+        {/* 색상은 Chapter 2 초록/분홍 구름에서 추출 */}
+        <CloudCurtain side="left" body="#22a862" rim="#a6e35a" />
+        <CloudCurtain side="right" body="#fa8b9b" rim="#ffc6a8" />
+      </div>
     </div>
   )
 }

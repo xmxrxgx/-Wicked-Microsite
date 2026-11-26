@@ -8,7 +8,7 @@ const PUFFS = [
   [80, 1160, 120],
 ]
 
-export default function CloudCurtain({ side, body, rim, grain }) {
+export default function CloudCurtain({ side, body, rim }) {
   return (
     <div className={`t12-curtain ${side}`} aria-hidden="true" style={{ '--body': body }}>
       <div className="t12-curtain-fill" />
@@ -20,13 +20,12 @@ export default function CloudCurtain({ side, body, rim, grain }) {
           ))}
         </g>
         <g fill={body}>
-          <rect x="-1" y="-200" width="80" height="1600" />
+          <rect x="-400" y="-200" width="480" height="1600" />
           {PUFFS.map(([cx, cy, r]) => (
             <circle key={cy} cx={cx} cy={cy} r={r} />
           ))}
         </g>
       </svg>
-      {grain && <div className="t12-curtain-grain" style={{ backgroundImage: `url(${grain})` }} />}
     </div>
   )
 }

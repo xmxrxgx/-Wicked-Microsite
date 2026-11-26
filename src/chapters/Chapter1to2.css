@@ -1,12 +1,31 @@
-.t12 {
+/* 스크롤 구간: 화면 높이 1 + 전환용 3 */
+.t12-track {
   position: relative;
+  height: 400vh;
+  height: 400svh;
+}
+.t12 {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
   overflow: hidden;
+  background: #0b0f0c;
 }
 
-/* Chapter 1이 높이를 정하고, Chapter 2는 같은 자리에 겹쳐 둠 */
-.t12-ch2 {
+/* 두 장면을 같은 자리에 겹치고, 화면을 꽉 채우도록(cover) 정렬
+   — 화면이 디자인(1920×980)보다 세로로 길면 좌우가 조금 잘림 (가운데 기준)
+   — 가로로 길면 아래쪽이 잘림 (로고가 잘리지 않도록 위 기준) */
+.t12-scene {
   position: absolute;
   inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.t12-scene > .scene {
+  flex: none;
+  width: max(100vw, 100svh * 1920 / 980);
 }
 
 /* 성문 쪽으로 확대 (성문 위치 = 965/1920, 700/980) */
@@ -53,10 +72,8 @@
   aspect-ratio: 260 / 1200;
   overflow: visible;
 }
-.t12-curtain-grain {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  mix-blend-mode: overlay;
-  opacity: 0.35;
+
+/* 인물 확대 기준점: 발 아래(화면 밖) 중앙 */
+.chapter2-scene :is(.layer-elphaba, .layer-glinda) {
+  transform-origin: 50% 100%;
 }
