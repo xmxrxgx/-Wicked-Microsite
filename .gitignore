@@ -26,3 +26,7 @@ dist-ssr
 # 디자인 원본 (용량이 커서 제외)
 psd/
 chapter image/
+
+# 노래 (저작권·용량 문제로 제외) — 원본은 song/, 사이트용 압축본은 src/assets/chapter4/audio/
+song/
+src/assets/chapter4/audio/
