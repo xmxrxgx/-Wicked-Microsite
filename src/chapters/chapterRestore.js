@@ -16,6 +16,16 @@ export function readSavedChapter() {
   }
 }
 
+// Chapter 5 → 1로 돌아갈 때: 저장된 챕터를 지우고 맨 위로 (다시 그려지는 Chapter 1이 인트로부터 시작하도록)
+export function restartFromChapter1() {
+  try {
+    sessionStorage.removeItem(KEY)
+  } catch {
+    // 저장소를 쓸 수 없으면 원래 맨 처음부터 시작
+  }
+  window.scrollTo(0, 0)
+}
+
 export function saveChapterOnLeave(getChapter) {
   const save = () => {
     try {
@@ -28,16 +38,32 @@ export function saveChapterOnLeave(getChapter) {
   return () => window.removeEventListener('pagehide', save)
 }
 
+// Chapter 4·5는 한 고정 구간(.t45-track, Chapter4to5.jsx)에 겹쳐 있음
+//   구간 시작 = Chapter 4, 구간 끝(전환이 끝나 Chapter 5가 재생되는 자리) = Chapter 5
+const T45_CH5_AT = 0.6 // 전환이 이만큼 진행됐으면 Chapter 5로 저장
+function t45Range() {
+  const track = document.querySelector('.t45-track')
+  if (!track) return null
+  const start = track.getBoundingClientRect().top + window.scrollY
+  return { start, end: start + track.offsetHeight - window.innerHeight }
+}
+
 // Chapter 1·2 고정 구간 뒤 챕터(3~5): 화면 가운데를 넘어 올라온 마지막 챕터
 export function chapterAfterTrack() {
-  for (let id = 5; id >= 3; id--) {
-    const el = document.getElementById(`chapter-${id}`)
-    if (el && el.getBoundingClientRect().top <= window.innerHeight / 2) return id
+  const r = t45Range()
+  if (r) {
+    if (window.scrollY >= r.start + (r.end - r.start) * T45_CH5_AT) return 5
+    if (r.start - window.scrollY <= window.innerHeight / 2) return 4
   }
+  const el = document.getElementById('chapter-3')
+  if (el && el.getBoundingClientRect().top <= window.innerHeight / 2) return 3
   return null
 }
 
 export function chapterTop(id) {
+  const r = t45Range()
+  if (r && id === 4) return r.start
+  if (r && id === 5) return r.end
   const el = document.getElementById(`chapter-${id}`)
   return el ? el.getBoundingClientRect().top + window.scrollY : 0
 }

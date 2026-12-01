@@ -1,0 +1,131 @@
+/* Chapter 5 — Chapter 1 밤 버전. 등장 연출은 Chapter1Scene.css와 같음
+   .is-on: Chapter 4 → 5 전환이 끝나면 시작 / .is-off: 전환 구간으로 다시 올라가면 사라짐 (Chapter4to5.jsx)
+   크기·위치는 Chapter4to5.css (.t45-scene > .scene)
+   ※ 하늘(bg)·땅(ground)은 전환 중에 스크롤에 맞춰 나타나고, 별은 전환에서 날아온 앨범이 됨 */
+
+/* ---------- 공통 등장 ---------- */
+.chapter5-scene .scene-layer[class*='anim-'] {
+  opacity: 0;
+}
+.chapter5-scene.is-on .scene-layer[class*='anim-'] {
+  animation-delay: var(--delay);
+  animation-fill-mode: forwards;
+}
+
+/* 1. 길: 아래에서 위로 펼쳐짐 */
+.chapter5-scene .anim-road {
+  opacity: 1 !important;
+  clip-path: inset(100% 0 0 0);
+}
+.chapter5-scene.is-on .anim-road {
+  animation: c5-road 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes c5-road {
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* 2. 구름: 왼→오 / 오→왼 */
+.chapter5-scene.is-on :is(.anim-cloud-left, .anim-cloud-right) {
+  animation: c5-cloud 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes c5-cloud {
+  from { opacity: 0; transform: translateX(var(--from-x)); }
+  30% { opacity: var(--o); }
+  to { opacity: var(--o); transform: translateX(0); }
+}
+
+/* 3. 열기구: 아래에서 떠오른 뒤 둥실둥실 */
+.chapter5-scene.is-on .anim-balloon {
+  animation: c5-balloon 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes c5-balloon {
+  from { opacity: 0; transform: translateY(260%); }
+  25% { opacity: var(--o); }
+  to { opacity: var(--o); transform: translateY(0); }
+}
+.chapter5-scene.is-on .scene-layer .float {
+  animation: c5-float 4s ease-in-out calc(var(--delay) + 2.2s) infinite;
+}
+@keyframes c5-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8%) rotate(1.5deg); }
+}
+
+/* 4. 성: 왼쪽 → 오른쪽 → 센터 → 가운데 */
+.chapter5-scene.is-on .anim-castle {
+  animation: c5-castle 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes c5-castle {
+  from { opacity: 0; transform: translateY(12%); }
+  to { opacity: var(--o); transform: translateY(0); }
+}
+
+/* 5. 제목: 떠오름 (Chapter 1 로고와 같음) */
+.chapter5-scene.is-on .anim-title {
+  animation: c5-title 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes c5-title {
+  from { opacity: 0; transform: translateY(18%) scale(0.94); filter: blur(6px) brightness(1.6); }
+  60% { filter: blur(0) brightness(1.2); }
+  to { opacity: var(--o); transform: none; filter: none; }
+}
+
+/* 6. 출연·제작 정보: 한 줄씩 아래에서 떠오름 */
+.chapter5-scene .c5-credits {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.chapter5-scene .c5-credit {
+  position: absolute;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: 'Cormorant Garamond', serif;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0 0.6em;
+}
+.chapter5-scene .c5-credit {
+  transition: opacity 0.4s ease, translate 0.4s ease;
+}
+.chapter5-scene.is-on .c5-credit {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 1s ease var(--delay),
+    translate 1s cubic-bezier(0.22, 1, 0.36, 1) var(--delay);
+}
+
+/* 전환 구간으로 다시 올라가면: 나타났던 것들이 짧게 사라짐 (다시 내려오면 처음부터 재생) */
+.chapter5-scene.is-off .scene-layer[class*='anim-'] {
+  animation: c5-out 0.4s ease forwards;
+}
+.chapter5-scene.is-off .anim-road {
+  animation: c5-road-out 0.4s ease-in forwards;
+}
+@keyframes c5-out {
+  from { opacity: var(--o); }
+  to { opacity: 0; }
+}
+@keyframes c5-road-out {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(100% 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter5-scene .scene-layer[class*='anim-'] {
+    animation: none !important;
+    opacity: var(--o) !important;
+    clip-path: none !important;
+    transform: none !important;
+  }
+  .chapter5-scene .scene-layer img {
+    animation: none !important;
+  }
+  .chapter5-scene .c5-credit {
+    opacity: 1;
+    translate: none;
+    transition: none !important;
+  }
+}

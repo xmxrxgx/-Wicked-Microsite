@@ -1,14 +1,7 @@
 /* Chapter 4 — 앨범. 크기 단위는 스테이지 너비 기준 cqw (Chapter4Scene.jsx) */
 
-/* Chapter 3와 같은 너비 규칙: 화면 높이를 다 채우도록 넓히고 가운데 정렬 */
-.chapter-4 {
-  --c4-w: max(100vw, 100svh * 1920 / 980);
-  position: relative;
-  overflow: hidden;
-}
+/* 크기·위치는 Chapter4to5.css (.t45-scene > .scene)에서 Chapter 5와 함께 정함 */
 .chapter4-scene {
-  width: var(--c4-w);
-  margin-left: calc((100% - var(--c4-w)) / 2);
   background: var(--c4-sky);
   transition: background-color 0.8s ease;
 }

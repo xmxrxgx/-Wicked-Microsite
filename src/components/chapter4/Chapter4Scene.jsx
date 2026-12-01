@@ -36,7 +36,9 @@ const slotVars = (o) => {
 
 const DUR = 0.8
 
-export default function Chapter4Scene() {
+// leaving: Chapter 5로 넘어가는 중 (Chapter4to5.jsx) — 노래를 서서히 끄고 앨범 조작을 막음
+// onCurrentChange: 가운데 앨범이 바뀔 때 (넘어갈 때 별로 날아갈 커버를 맞추기 위함)
+export default function Chapter4Scene({ leaving = false, onCurrentChange }) {
   const rootRef = useRef(null)
   const albumRefs = useRef([])
   const prevOffsets = useRef(null)
@@ -49,30 +51,37 @@ export default function Chapter4Scene() {
 
   // ---------- 앨범 자리 이동 ----------
   //   같은 쪽 안에서는 바로 미끄러지고, 반대쪽으로 넘어가는 앨범은 화면 밖으로 나갔다가 반대편에서 들어옴
+  //   자기 트윈만 멈춤 (killTweensOf는 Chapter 4 → 5 전환 타임라인 안의 앨범 트윈까지 지워 버림)
+  const moves = useRef([])
   useLayoutEffect(() => {
     const prev = prevOffsets.current
     offsets.forEach((to, i) => {
       const el = albumRefs.current[i]
       const from = prev?.[i]
-      gsap.killTweensOf(el)
       if (from === undefined) {
         gsap.set(el, { ...slotVars(to), transformOrigin: '0 0' })
         return
       }
       if (from === to) return
+      moves.current[i]?.kill()
       if (from * to < 0) {
         const tl = gsap.timeline()
         tl.to(el, { ...slotVars(Math.sign(from) * 2), duration: DUR / 2, ease: 'power2.in' })
         tl.set(el, slotVars(Math.sign(to) * 2))
         if (Math.abs(to) !== 2) tl.to(el, { ...slotVars(to), duration: DUR / 2, ease: 'power2.out' })
+        moves.current[i] = tl
         return
       }
-      gsap.to(el, { ...slotVars(to), duration: DUR, ease: 'power2.inOut' })
+      moves.current[i] = gsap.to(el, { ...slotVars(to), duration: DUR, ease: 'power2.inOut' })
     })
     prevOffsets.current = offsets
     // offsets는 current·dir에서 계산됨
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, dir])
+
+  useEffect(() => {
+    onCurrentChange?.(current)
+  }, [current, onCurrentChange])
 
   // ---------- 노래 ----------
   const getAudio = (i) => {
@@ -95,6 +104,7 @@ export default function Chapter4Scene() {
 
   // 가운데 앨범 클릭: LP판이 반 나오며 돌고 노래 재생 / 다시 누르면 멈추고 판이 들어감 (이어서 재생)
   const togglePlay = () => {
+    if (leaving) return
     if (playing) {
       stopAudio(current, false)
       setPlaying(false)
@@ -105,7 +115,7 @@ export default function Chapter4Scene() {
   }
 
   const goTo = (i, d) => {
-    if (i === current) return
+    if (i === current || leaving) return
     stopAudio(current, true)
     setPlaying(false)
     // 점으로 고를 땐 가까운 쪽으로 (바로 왼쪽 앨범이면 왼쪽에서 들어옴)
@@ -185,6 +195,24 @@ export default function Chapter4Scene() {
     drag.current = null
   }
 
+  // Chapter 5로 넘어가기 시작하면 노래를 0.6초 동안 줄이며 멈추고 판을 넣음
+  useEffect(() => {
+    if (!leaving) return
+    Object.values(audios.current).forEach((a) => {
+      if (a.paused) return
+      gsap.to(a, {
+        volume: 0,
+        duration: 0.6,
+        ease: 'power1.out',
+        onComplete: () => {
+          a.pause()
+          a.volume = 1
+          setPlaying(false)
+        },
+      })
+    })
+  }, [leaving])
+
   // 챕터가 화면에서 벗어나면 멈춤
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => {
@@ -230,7 +258,8 @@ export default function Chapter4Scene() {
         {ALBUMS.map((a, i) => {
           const o = offsets[i]
           const center = o === 0
-          const on = center && playing
+          // 넘어가는 중이면 바로 판을 넣음 (소리는 위에서 서서히 꺼짐)
+          const on = center && playing && !leaving
           return (
             <div
               key={a.id}
