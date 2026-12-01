@@ -113,6 +113,77 @@ export default function Chapter4Scene() {
     setCurrent(i)
   }
   const step = (d) => goTo((current + d + N) % N, d)
+  // 휠 리스너(한 번만 등록)에서 최신 step을 부르기 위함
+  const stepRef = useRef(step)
+  useLayoutEffect(() => {
+    stepRef.current = step
+  })
+
+  // ---------- 가로 스크롤 ----------
+  // 트랙패드 좌우 스와이프·Shift+휠: 한 번의 제스처에 한 장씩 넘김
+  //   관성으로 이어지는 휠 이벤트가 멈추고(WHEEL_IDLE) 넘김 애니메이션도 끝나야 다음 장으로
+  //   세로 스크롤은 그대로 페이지가 내려감
+  useEffect(() => {
+    const el = rootRef.current
+    const WHEEL_IDLE = 180
+    const STEP_MIN = 30
+    let locked = false
+    let lockedAt = 0
+    let idleTimer = 0
+    let acc = 0
+    const release = () => {
+      const wait = DUR * 1000 - (performance.now() - lockedAt)
+      if (wait > 0) idleTimer = setTimeout(release, wait)
+      else {
+        locked = false
+        acc = 0
+      }
+    }
+    const onWheel = (e) => {
+      const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0)
+      if (Math.abs(dx) <= Math.abs(e.shiftKey ? 0 : e.deltaY)) return
+      e.preventDefault() // 브라우저 뒤로가기 스와이프 방지
+      clearTimeout(idleTimer)
+      idleTimer = setTimeout(release, WHEEL_IDLE)
+      if (locked) return
+      acc += dx
+      if (Math.abs(acc) < STEP_MIN) return
+      locked = true
+      lockedAt = performance.now()
+      stepRef.current(Math.sign(acc))
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => {
+      el.removeEventListener('wheel', onWheel)
+      clearTimeout(idleTimer)
+    }
+  }, [])
+
+  // 터치·마우스로 끌어서 넘기기 (왼쪽으로 끌면 다음 앨범)
+  //   끌었을 땐 손을 뗄 때 생기는 클릭(재생·이동)을 무시
+  const drag = useRef(null)
+  const SWIPE_MIN = 50
+  const onPointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    drag.current = { x: e.clientX, y: e.clientY, moved: false }
+  }
+  const onPointerMove = (e) => {
+    const d = drag.current
+    if (d && !d.moved && Math.abs(e.clientX - d.x) > 10) d.moved = true
+  }
+  const onPointerUp = (e) => {
+    const d = drag.current
+    if (!d) return
+    const dx = e.clientX - d.x
+    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(e.clientY - d.y)) step(dx < 0 ? 1 : -1)
+  }
+  const onClickCapture = (e) => {
+    if (drag.current?.moved) {
+      e.stopPropagation()
+      e.preventDefault()
+    }
+    drag.current = null
+  }
 
   // 챕터가 화면에서 벗어나면 멈춤
   useEffect(() => {
@@ -137,7 +208,14 @@ export default function Chapter4Scene() {
       aria-label="Chapter 4 — 앨범"
       style={{ '--c4-sky': album.sky, '--c4-dot': album.dot }}
     >
-      <div className="scene-stage c4-stage">
+      <div
+        className="scene-stage c4-stage"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => (drag.current = null)}
+        onClickCapture={onClickCapture}
+      >
         {/* 배경: 가운데 앨범에 맞춰 교차 전환 */}
         {ALBUMS.map((a, i) => (
           <img

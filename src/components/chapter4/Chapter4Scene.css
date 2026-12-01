@@ -12,6 +12,11 @@
   background: var(--c4-sky);
   transition: background-color 0.8s ease;
 }
+/* 터치: 세로 스크롤은 페이지가, 가로로 끌기는 앨범 넘기기가 받음 */
+.chapter4-scene .c4-stage {
+  touch-action: pan-y;
+  user-select: none;
+}
 
 /* ---------- 배경 ----------
    새 배경이 위에서 서서히 나타나고, 이전 배경은 다 덮인 뒤에 사라짐 */
