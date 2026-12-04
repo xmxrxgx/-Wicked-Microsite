@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { STAGE_W, toImageMap } from '../sceneUtils.js'
+import PaperImg from '../PaperImg.jsx'
 import { ACTS, BUTTONS } from './acts.js'
 import './Chapter3Scene.css'
 
@@ -74,7 +75,13 @@ function ActScene({ act, active, entered }) {
       <div className="c3-under">
         {act.layers.map((l) =>
           l.color ? (
-            <div key={l.name} className="c3-layer" style={{ ...box(l), background: l.color }} />
+            <Fragment key={l.name}>
+              <div className="c3-layer" style={{ ...box(l), background: l.color }} />
+              {/* 종이 질감: 무대 배경에만 (인물·무대 틀 제외) */}
+              <div className="c3-layer c3-paper" style={box(FULL)}>
+                <PaperImg />
+              </div>
+            </Fragment>
           ) : (
             <Img
               key={l.name}

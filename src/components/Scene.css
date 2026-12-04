@@ -24,3 +24,21 @@
 .scene-stage {
   container-type: inline-size;
 }
+
+/* ---------- 배경 종이 질감 (PaperImg.jsx) ----------
+   오버레이는 감싸는 레이어에, 세기는 이미지에 둠 (레이어 투명도를 GSAP이 바꿔도 세기가 유지됨) */
+.scene {
+  --paper: 0.1; /* PSD 불투명도 10% */
+}
+.paper-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: var(--paper);
+  filter: grayscale(1);
+  pointer-events: none;
+  user-select: none;
+}
+.paper-img.is-tint {
+  filter: none;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Scene from '../Scene.jsx'
 import { STAGE_W, toImageMap } from '../sceneUtils.js'
+import { insertAfter, paperLayer, paperLayerOn } from '../paperLayers.jsx'
 import { CREDITS, OUTRO_DURATION, T, layers } from './layers.js'
 import './Chapter5Scene.css'
 
@@ -18,7 +19,15 @@ function cloudOffset({ x, w, anim }) {
   return undefined
 }
 
-const sceneLayers = layers.map((l) => ({ ...l, style: { '--from-x': cloudOffset(l) } }))
+// 종이 질감: 하늘·구름 위(성 아래) + 땅 — 전환 때 하늘·땅과 함께 나타남 (Chapter4to5.jsx)
+const ground = layers.find((l) => l.name === 'ground')
+const paperedLayers = insertAfter(
+  insertAfter(layers, 'cloud_7', paperLayer),
+  'ground',
+  paperLayerOn(ground, images.ground),
+)
+
+const sceneLayers = paperedLayers.map((l) => ({ ...l, style: { '--from-x': cloudOffset(l), ...l.style } }))
 
 // 페이지 맨 아래에서 더 내리려 할 때 (휠·터치·키보드)
 const atBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2

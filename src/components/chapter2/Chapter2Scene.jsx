@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Scene from '../Scene.jsx'
 import { STAGE_W, STAGE_H, toImageMap } from '../sceneUtils.js'
+import { insertAfter, paperLayer } from '../paperLayers.jsx'
 import { layers, CHARACTERS, LOGOS, LOGO_ORIGIN } from './layers.js'
 import { POPUPS } from './popups.js'
 import CharacterPopup from './CharacterPopup.jsx'
@@ -64,7 +65,8 @@ const charContent = (name, alt) => {
 const UNFURL_ORIGIN = { 'to left': '100% 50%', 'to right': '0% 50%', 'to bottom': '50% 0%' }
 
 // 레이어 데이터 → Scene 레이어 (hover 관련 클래스/변수, 인물·로고 전환용 내용)
-const sceneLayers = layers.map((l) => {
+// 종이 질감: 하늘·땅·구름까지 (풀숲·가시·인물 아래)
+const sceneLayers = insertAfter(layers, 'green_cloud', paperLayer).map((l) => {
   const cls = []
   const style = {}
   if (l.grow) {
@@ -104,7 +106,7 @@ const sceneLayers = layers.map((l) => {
   if (l.hideFor) cls.push(`hide-for-${l.hideFor}`)
   if (l.dimFor) cls.push(`dim-for-${l.dimFor}`)
 
-  let content
+  let content = l.content
   if (l.name in CHARACTERS) content = charContent(l.name, l.alt)
   if (l.name === 'logo') {
     content = (

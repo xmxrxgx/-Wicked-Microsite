@@ -1,5 +1,6 @@
 import Scene from '../Scene.jsx'
 import { STAGE_W, toImageMap } from '../sceneUtils.js'
+import { insertAfter, paperLayer, paperLayerOn } from '../paperLayers.jsx'
 import { layers } from './layers.js'
 import './Chapter1Scene.css'
 
@@ -14,10 +15,18 @@ function cloudOffset({ x, w, anim }) {
   return undefined
 }
 
-const sceneLayers = layers.map((l) => ({
+// 종이 질감: 하늘·구름 위(성·로고 아래) + 땅
+const ground = layers.find((l) => l.name === 'ground')
+const paperedLayers = insertAfter(
+  insertAfter(layers, 'cloud_1', paperLayer),
+  'ground',
+  paperLayerOn(ground, images.ground),
+)
+
+const sceneLayers = paperedLayers.map((l) => ({
   ...l,
   alt: l.name === 'logo' ? 'WICKED' : '',
-  style: { '--from-x': cloudOffset(l) },
+  style: { '--from-x': cloudOffset(l), ...l.style },
 }))
 
 // 인트로가 끝난 뒤의 장면: 미리 합친 이미지 1장 + 계속 움직이는 열기구

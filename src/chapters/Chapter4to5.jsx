@@ -6,7 +6,7 @@ import { ALBUMS, SLOTS } from '../components/chapter4/albums.js'
 import Chapter5Scene from '../components/chapter5/Chapter5Scene.jsx'
 import { STARS } from '../components/chapter5/layers.js'
 import { STAGE_W, toImageMap } from '../components/sceneUtils.js'
-import { readSavedChapter } from './chapterRestore.js'
+import { chapterTop, readSavedChapter } from './chapterRestore.js'
 import './Chapter4to5.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -18,8 +18,8 @@ const N = ALBUMS.length
 const u = (px) => `${(px / STAGE_W) * 100}cqw`
 
 // 타임라인 (전체 10 = 고정 구간 스크롤 전체)
-//   진행도 LEAVE 넘으면 Chapter 4 노래 끄기 / LAND 넘으면 별 반짝임 / PLAY 넘으면 Chapter 5 등장 연출
-const LEAVE = 0.01
+//   진행도 LEAVE(하늘이 어두워지기 시작) 넘으면 Chapter 4 노래 끄기 / LAND 넘으면 별 반짝임 / PLAY 넘으면 Chapter 5 등장 연출
+const LEAVE = 0.1
 const LAND = 0.82
 const PLAY = 0.95
 const REWIND = 0.9
@@ -49,6 +49,8 @@ export default function Chapter4to5({ onLoop }) {
   const [landed, setLanded] = useState(false)
   const [phase, setPhase] = useState('idle')
   const onCurrentChange = useCallback((i) => setCurrent(i), [])
+  // 전환이 막 시작된 자리에서 앨범을 누르면 Chapter 4 자리로 되돌아감
+  const returnToChapter4 = useCallback(() => window.scrollTo({ top: chapterTop(4), behavior: 'smooth' }), [])
 
   // 자리별로 날아갈 앨범 (지금 가운데 앨범 기준)
   const albumAt = (from) => ALBUMS[(current + (from === 2 ? 2 : from) + N) % N]
@@ -57,7 +59,7 @@ export default function Chapter4to5({ onLoop }) {
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       gsap.set('.t45-flyer', { autoAlpha: 0, transformOrigin: '0 0' })
-      gsap.set('.chapter5-scene :is(.layer-bg, .layer-ground)', { autoAlpha: 0 })
+      gsap.set('.chapter5-scene :is(.layer-bg, .layer-ground, .layer-paper, .layer-paper-ground)', { autoAlpha: 0 })
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
@@ -78,10 +80,10 @@ export default function Chapter4to5({ onLoop }) {
       tl.to('.chapter4-scene .c4-dots', { autoAlpha: 0, duration: 0.8 }, 0)
 
       // ② 밤하늘 + 언덕이 내려가 Chapter 5 땅이 됨 (언덕 위 y≈651 → 땅 위 y=743, 92px)
-      tl.to('.chapter5-scene .layer-bg', { autoAlpha: 1, duration: 4, ease: 'power1.inOut' }, 1)
+      tl.to('.chapter5-scene :is(.layer-bg, .layer-paper)', { autoAlpha: 1, duration: 4, ease: 'power1.inOut' }, 1)
         .to('.chapter4-scene .c4-bg', { yPercent: (92 / 980) * 100, duration: 4.5, ease: 'power1.inOut' }, 1)
         .fromTo(
-          '.chapter5-scene .layer-ground',
+          '.chapter5-scene :is(.layer-ground, .layer-paper-ground)',
           { autoAlpha: 0, yPercent: -(92 / 237) * 100 },
           { autoAlpha: 1, yPercent: 0, duration: 4, ease: 'power1.inOut' },
           1.5,
@@ -133,7 +135,7 @@ export default function Chapter4to5({ onLoop }) {
     <div ref={root} className="t45-track">
       <div className="t45">
         <section id="chapter-4" className="t45-scene t45-ch4">
-          <Chapter4Scene leaving={leaving} onCurrentChange={onCurrentChange} />
+          <Chapter4Scene leaving={leaving} onCurrentChange={onCurrentChange} onReturn={returnToChapter4} />
         </section>
         <section id="chapter-5" className="t45-scene t45-ch5">
           <Chapter5Scene phase={phase} onLoop={onLoop} />

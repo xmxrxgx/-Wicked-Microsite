@@ -7,6 +7,8 @@
 }
 /* 터치: 세로 스크롤은 페이지가, 가로로 끌기는 앨범 넘기기가 받음 */
 .chapter4-scene .c4-stage {
+  background: var(--c4-sky); /* 전환 때 언덕이 내려가며 드러나는 위쪽에도 질감이 이어지도록 */
+  transition: background-color 0.8s ease;
   touch-action: pan-y;
   user-select: none;
 }
@@ -29,6 +31,20 @@
   z-index: 1;
   opacity: 1;
   transition: opacity 0.8s ease;
+}
+
+/* 종이 질감: 배경 위, 앨범 아래 */
+.chapter4-scene .c4-paper {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+.chapter4-scene .c4-paper.is-active {
+  opacity: 1;
 }
 
 /* ---------- 앨범 ----------
