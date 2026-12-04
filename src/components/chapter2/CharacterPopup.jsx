@@ -14,18 +14,19 @@ const boxStyle = ({ x, y, w, h, opacity }, ox = 0, oy = 0) => ({
 // 텍스트 첫 줄 박스 위치: PSD 기준선(baseline)에서 줄 높이 가운데 + 글꼴 높이 보정(Pretendard)
 const lineTop = (baseline, size, leading) => baseline - (leading / 2 + 0.3555 * size)
 
-const PAGE_KEYS = { ArrowDown: 40, ArrowUp: -40, PageDown: 400, PageUp: -400, ' ': 400, Spacebar: 400 }
+// 키보드 스크롤 양 (소개글 영역 높이 대비)
+const PAGE_KEYS = { ArrowDown: 0.25, ArrowUp: -0.25, PageDown: 0.8, PageUp: -0.8, ' ': 0.8, Spacebar: 0.8 }
 
-// 인물 팝업: 검정 80% 배경 + 프레임 + 스크롤되는 소개 내용 + 오른쪽 스크롤바 + 닫기 버튼
+// 인물 팝업: 검정 80% 배경 + 프레임 + 고정된 인물·이름 + 스크롤되는 소개글과 스크롤바 + 닫기 버튼
 export default function CharacterPopup({ data, open, images, onClose }) {
   const scrollRef = useRef(null)
   const closeRef = useRef(null)
   const [bar, setBar] = useState({ show: false, size: 1, pos: 0 })
 
-  const { rect, title, body } = data
+  const { rect, title, body, view } = data
   const titleLeading = title.size * 1.2
   const lastBaseline = body.baseline + body.leading * (body.lines.length - 1)
-  const contentH = lastBaseline + body.size * 0.3 + data.bottomPad - rect.y
+  const contentH = lastBaseline + body.size * 0.3 + data.bottomPad - view.y
 
   // 스크롤바 위치/크기 계산
   const updateBar = () => {
@@ -42,7 +43,7 @@ export default function CharacterPopup({ data, open, images, onClose }) {
     updateBar()
   }, [open])
 
-  // 열려 있는 동안: 페이지 스크롤 대신 팝업 내용이 스크롤됨, Esc로 닫기
+  // 열려 있는 동안: 페이지 스크롤 대신 소개글이 스크롤됨, Esc로 닫기
   useEffect(() => {
     if (!open) return
     closeRef.current?.focus({ preventScroll: true })
@@ -58,7 +59,7 @@ export default function CharacterPopup({ data, open, images, onClose }) {
       if (e.key === 'Escape') onClose()
       if (e.key in PAGE_KEYS) {
         e.preventDefault()
-        el.scrollTop += PAGE_KEYS[e.key]
+        el.scrollTop += PAGE_KEYS[e.key] * el.clientHeight
       }
     }
     window.addEventListener('wheel', onWheel, { passive: false })
@@ -110,9 +111,6 @@ export default function CharacterPopup({ data, open, images, onClose }) {
     />
   )
 
-  // 스크롤바: 팝업 프레임 바로 오른쪽 바깥, 사각형 높이 전체
-  const track = data.scrollbar
-
   return (
     <div
       className={`char-popup ${open ? 'is-open' : ''}`}
@@ -127,33 +125,36 @@ export default function CharacterPopup({ data, open, images, onClose }) {
         <div className="pp-rect" style={boxStyle(rect)} />
         {data.back.map((l) => img(l))}
 
+        <div className="pp-front" style={boxStyle(rect)}>
+          {data.front.map((l) => img(l, rect.x, rect.y))}
+        </div>
+        <p
+          className="pp-title"
+          style={{
+            left: u(title.x),
+            top: u(lineTop(title.baseline, title.size, titleLeading)),
+            fontSize: u(title.size),
+            lineHeight: u(titleLeading),
+          }}
+        >
+          {title.name}
+          <span className="pp-sep">{'  |  '}</span>
+          {title.role}
+        </p>
+
         <div
           ref={scrollRef}
           className="pp-scroll"
-          style={boxStyle(rect)}
+          style={boxStyle(view)}
           onScroll={updateBar}
           tabIndex={-1}
         >
           <div className="pp-content" style={{ height: u(contentH) }}>
-            {data.scroll.map((l) => img(l, rect.x, rect.y))}
-            <p
-              className="pp-title"
-              style={{
-                left: u(title.x - rect.x),
-                top: u(lineTop(title.baseline, title.size, titleLeading) - rect.y),
-                fontSize: u(title.size),
-                lineHeight: u(titleLeading),
-              }}
-            >
-              {title.name}
-              <span className="pp-sep">{'  |  '}</span>
-              {title.role}
-            </p>
             <p
               className="pp-text"
               style={{
-                left: u(body.x - rect.x),
-                top: u(lineTop(body.baseline, body.size, body.leading) - rect.y),
+                left: u(body.x - view.x),
+                top: u(lineTop(body.baseline, body.size, body.leading) - view.y),
                 fontSize: u(body.size),
                 lineHeight: u(body.leading),
               }}
@@ -170,7 +171,7 @@ export default function CharacterPopup({ data, open, images, onClose }) {
 
         <div
           className={`pp-track ${bar.show ? 'is-visible' : ''}`}
-          style={boxStyle(track)}
+          style={boxStyle(data.scrollbar)}
           onPointerDown={onTrackDown}
         >
           <div

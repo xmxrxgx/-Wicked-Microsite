@@ -1,11 +1,13 @@
 // 인물 팝업 (chapter 02-엘파바 popup.psd / chapter 02-글린다 popup.psd) — 원본 캔버스 1920 × 980 기준, px
 // 배경은 hover 장면 그대로 두고 그 위에 검정 80%(PSD 'blalck 80%')를 덮음
 //
-// frame: 팝업 안쪽 검정 사각형(PSD '사각형 3') = 스크롤 영역
-//   소개글이 사각형 아래로 넘쳐서, 안쪽 내용(scroll)만 스크롤됨
-// back: 사각형 위·스크롤 내용 아래에 고정되는 레이어 (PSD 순서)
-// scroll: 스크롤되는 레이어 (좌표는 스테이지 기준)
-// text: PSD 텍스트 레이어 — baseline = 첫 줄 기준선 y, 가운데 정렬 기준 x
+// rect: 팝업 안쪽 검정 사각형(PSD '사각형 3')
+// back: 사각형 위에 고정되는 레이어 (PSD 순서)
+// front: 그 위에 고정되는 인물·로고 레이어 (사각형 밖으로 나가는 부분은 잘림)
+// title / body: PSD 텍스트 레이어 — baseline = 첫 줄 기준선 y, 가운데 정렬 기준 x
+// view: 소개글(body)이 보이는 영역 — 글이 길어서 이 안에서 소개글만 스크롤됨
+//   (이름 아래 ~ 프레임 아래쪽 별 장식 y≈872 위)
+// scrollbar: 소개글 바로 오른쪽, 보이는 글 높이만큼 (프레임 가시 장식에 닿지 않게)
 export const POPUPS = {
   elphaba: {
     label: '엘파바 소개',
@@ -14,7 +16,7 @@ export const POPUPS = {
       { name: 'ep_frame', x: 581.59, y: -16.22, w: 757.83, h: 1010.44 },
       { name: 'ep_glow', x: 466, y: 10, w: 970, h: 806, opacity: 0.8 },
     ],
-    scroll: [
+    front: [
       { name: 'ep_elphaba', x: 762, y: 105, w: 395.76, h: 568.02, alt: '엘파바' },
       { name: 'ep_brush', x: 737, y: 250, w: 460, h: 227 },
       { name: 'ep_logo', x: 723, y: 460, w: 457.67, h: 171.63, alt: 'Elphaba' },
@@ -38,8 +40,9 @@ export const POPUPS = {
         '그 이면에는 누구보다 용감하고 진실한 이야기가 숨겨져 있다.',
       ],
     },
-    // 스크롤 끝에서 마지막 줄 아래 여백 — 아래쪽 흐려지는 구간(120px)보다 위로 올라와 또렷하게 보이도록
-    bottomPad: 125,
+    view: { x: 776, y: 708, w: 372, h: 146 },
+    // 스크롤 끝에서 마지막 줄 아래 여백 — 아래쪽 흐려지는 구간(24px)보다 위로 올라와 또렷하게 보이도록
+    bottomPad: 26,
     // 오른쪽 위 닫기 버튼 (glow 60% + X) — glow: 마우스를 올리면 밝아지는 빛
     close: {
       box: { x: 1757, y: 7, w: 159, h: 161 },
@@ -48,8 +51,8 @@ export const POPUPS = {
         { name: 'ep_close', x: 1804, y: 53, w: 65, h: 69 },
       ],
     },
-    // 오른쪽 스크롤바: 프레임(오른쪽 끝 1339) 바로 바깥, 사각형 높이 전체 / 색은 엘파바 초록
-    scrollbar: { x: 1364, y: 64, w: 5, h: 856 },
+    // 색은 엘파바 초록
+    scrollbar: { x: 1156, y: 716, w: 5, h: 112 },
     accent: '#7cc142',
   },
   glinda: {
@@ -59,7 +62,7 @@ export const POPUPS = {
       { name: 'gp_frame', x: 593, y: 25, w: 735, h: 955 },
       { name: 'gp_glow', x: 552, y: 0, w: 810, h: 715 },
     ],
-    scroll: [
+    front: [
       // PSD 레이어 마스크(아래쪽이 검정으로 흐려짐)를 이미지에 적용해 둠
       { name: 'gp_glinda', x: 651, y: 106, w: 579, h: 828, alt: '글린다' },
       { name: 'gp_logo', x: 726, y: 452, w: 473, h: 178, alt: 'Glinda' },
@@ -84,17 +87,18 @@ export const POPUPS = {
         '그리고 자신의 선택에 대한 깊은 고민이 숨겨져 있다.',
       ],
     },
-    bottomPad: 125,
-    // 오른쪽 위 닫기 버튼: 왕관(02 글린다 팝업 창닫기) 뒤로 X 선(창 닫기 표시, 70%)이 살짝 보임
+    view: { x: 776, y: 708, w: 372, h: 146 },
+    bottomPad: 26,
+    // 오른쪽 위 닫기 버튼: 엘파바 X와 눈에 보이는 너비·중심을 맞춤, 뒤쪽 빛은 핑크
     close: {
-      box: { x: 1792, y: 30, w: 96, h: 96 },
+      box: { x: 1757, y: 7, w: 159, h: 161 },
       layers: [
-        { name: 'gp_close_x', x: 1817, y: 54, w: 42, h: 42, opacity: 0.7 },
-        { name: 'gp_close', x: 1792, y: 30, w: 96, h: 96 },
+        { name: 'gp_close_glow', x: 1757, y: 7, w: 159, h: 161, opacity: 0.6, glow: true },
+        { name: 'gp_close', x: 1806, y: 57.6, w: 61, h: 57.7 },
       ],
     },
-    // 오른쪽 스크롤바: 프레임(오른쪽 끝 1328) 바로 바깥 / 색은 프레임 로즈골드
-    scrollbar: { x: 1353, y: 64, w: 5, h: 856 },
+    // 색은 프레임 로즈골드
+    scrollbar: { x: 1156, y: 716, w: 5, h: 112 },
     accent: '#f2bfcf',
   },
 }

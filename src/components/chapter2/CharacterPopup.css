@@ -42,6 +42,7 @@
 
 .char-popup .pp-layer,
 .char-popup .pp-rect,
+.char-popup .pp-front,
 .char-popup .pp-scroll {
   position: absolute;
 }
@@ -52,17 +53,22 @@
   background: #000; /* PSD '사각형 3' */
 }
 
-/* 스크롤 영역: 검정 사각형 안. 위/아래 끝은 부드럽게 흐려짐
-   아래쪽은 프레임 장식(가운데 별 장식 y≈872)보다 위에서 완전히 사라지도록
-   사각형 바닥 50px 위(2.6cqw)에서 투명, 그 위 70px(3.65cqw)에 걸쳐 흐려짐 */
+/* 인물·로고: 고정. 검정 사각형 밖은 잘리고, 아래쪽은 프레임 별 장식(y≈872)을 가리지 않게 흐려짐 */
+.char-popup .pp-front {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.8cqw, #000 calc(100% - 6.25cqw), transparent calc(100% - 2.6cqw));
+  mask-image: linear-gradient(to bottom, transparent, #000 1.8cqw, #000 calc(100% - 6.25cqw), transparent calc(100% - 2.6cqw));
+}
+
+/* 소개글 스크롤 영역: 위(10px)/아래(24px) 끝은 부드럽게 흐려짐 */
 .char-popup .pp-scroll {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
   outline: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.8cqw, #000 calc(100% - 6.25cqw), transparent calc(100% - 2.6cqw));
-  mask-image: linear-gradient(to bottom, transparent, #000 1.8cqw, #000 calc(100% - 6.25cqw), transparent calc(100% - 2.6cqw));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 0.52cqw, #000 calc(100% - 1.25cqw), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 0.52cqw, #000 calc(100% - 1.25cqw), transparent);
 }
 .char-popup .pp-scroll::-webkit-scrollbar {
   display: none;
@@ -90,7 +96,7 @@
   font-weight: 400;
 }
 
-/* 오른쪽 스크롤바 */
+/* 소개글 옆 스크롤바 */
 .char-popup .pp-track {
   position: absolute;
   border-radius: 99px;
@@ -134,11 +140,7 @@
   opacity: var(--o);
   transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
 }
-/* 빛 레이어가 없는 닫기 버튼(글린다 왕관)은 살짝 밝아짐 */
-.char-popup .pp-close:not(:has(.pp-close-glow)):hover img,
-.char-popup .pp-close:not(:has(.pp-close-glow)):focus-visible img {
-  filter: brightness(1.15) drop-shadow(0 0 0.4cqw rgba(255, 220, 235, 0.6));
-}
+/* 마우스를 올리면 뒤쪽 빛이 밝아짐 */
 .char-popup .pp-close:hover .pp-close-glow,
 .char-popup .pp-close:focus-visible .pp-close-glow {
   opacity: 1;
