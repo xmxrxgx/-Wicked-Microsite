@@ -22,7 +22,13 @@ export const T = {
 }
 
 // 인트로 전체 길이(초): 로고 등장 시작 + 로고 애니메이션 길이(Chapter1Scene.css의 c1-logo 1.6s)
-export const INTRO_DURATION = T.logo + 1.6
+const LOGO_DURATION = 1.6
+export const INTRO_DURATION = T.logo + LOGO_DURATION
+
+// Chapter 5에서 되돌아왔을 때: 성까지 완성된 장면에서 로고만 떠오름
+//   로고 등장 시작(초) — 화면 가림막이 걷히는 시간(App.jsx VEIL_MS 0.9초)에 맞춰 거의 밝아졌을 때
+export const REPLAY_LOGO_DELAY = 0.7
+export const REPLAY_DURATION = REPLAY_LOGO_DELAY + LOGO_DURATION
 
 export const layers = [
   { name: 'bg', x: 0, y: 0, w: 1920, h: 980 },

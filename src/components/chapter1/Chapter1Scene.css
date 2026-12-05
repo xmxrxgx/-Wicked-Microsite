@@ -81,6 +81,24 @@
   to { opacity: var(--o); transform: none; filter: none; }
 }
 
+/* 6. 인트로 뒤: 합친 이미지가 레이어 위로 겹쳐 나타남 (Chapter1Scene.jsx) — 열기구는 그 위 */
+.chapter1-scene .layer-flat {
+  z-index: 1;
+}
+.chapter1-scene .layer-balloon {
+  z-index: 2;
+}
+.chapter1-scene .layer-flat.is-waiting {
+  opacity: 0;
+}
+.chapter1-scene .layer-flat.is-showing {
+  animation: c1-flat 0.4s linear both;
+}
+@keyframes c1-flat {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chapter1-scene .scene-layer[class*='anim-'],
   .chapter1-scene .scene-layer .float {

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Chapter1Scene from '../components/chapter1/Chapter1Scene.jsx'
-import { INTRO_DURATION } from '../components/chapter1/layers.js'
+import { INTRO_DURATION, REPLAY_DURATION } from '../components/chapter1/layers.js'
 import Chapter2Scene from '../components/chapter2/Chapter2Scene.jsx'
 import CloudCurtain from './CloudCurtain.jsx'
 import { chapterAfterTrack, chapterTop, readSavedChapter, saveChapterOnLeave } from './chapterRestore.js'
@@ -19,7 +19,8 @@ const CH2_AT = 6.9
 // Chapter 1 → 2: 화면을 고정한 채 스크롤에 맞춰
 // ① 성문 쪽으로 확대 → ② 초록/분홍 구름이 양옆에서 닫힘 + 성문 빛 →
 // ③ 구름이 갈라지며 Chapter 2 등장
-export default function Chapter1to2() {
+// replay: Chapter 5에서 되돌아온 경우 — Chapter 1은 로고만 떠오름
+export default function Chapter1to2({ replay = false }) {
   const root = useRef(null)
   const unlockRef = useRef(null)
   // 새로고침 전에 보던 챕터 (2 이상이면 Chapter 1 인트로 없이 그 챕터에서 시작)
@@ -56,13 +57,13 @@ export default function Chapter1to2() {
     }
     unlockRef.current = unlock
     // 로고 애니메이션 종료 이벤트가 오지 않는 경우(탭 비활성 등) 대비
-    const fallback = setTimeout(unlock, (INTRO_DURATION + 0.5) * 1000)
+    const fallback = setTimeout(unlock, ((replay ? REPLAY_DURATION : INTRO_DURATION) + 0.5) * 1000)
 
     return () => {
       clearTimeout(fallback)
       removeBlockers()
     }
-  }, [restoreTo])
+  }, [restoreTo, replay])
 
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -144,7 +145,7 @@ export default function Chapter1to2() {
     <div ref={root} className="t12-track">
       <div className="t12">
         <section id="chapter-1" className="t12-scene t12-ch1">
-          <Chapter1Scene onIntroEnd={() => unlockRef.current?.()} flat={introDone} />
+          <Chapter1Scene onIntroEnd={() => unlockRef.current?.()} flat={introDone} replay={replay} />
         </section>
         <section id="chapter-2" className="t12-scene t12-ch2">
           <Chapter2Scene />

@@ -52,7 +52,8 @@ export const layers = [
   { name: 'castle_front', x: 750, y: 588, w: 347, h: 126, anim: 'castle', delay: T.castleCenter },
 
   // 지면 — 길이 펼쳐지기 전에 비지 않도록 길 아래 구멍은 주변 땅색으로 메움
-  { name: 'ground', x: 0, y: 743, w: 1920, h: 237 },
+  //   PSD는 가운데 언덕이 길 끝(성문 앞 y≈693)보다 낮아 길이 떠 보여서, 언덕을 그 높이까지 올려 그림
+  { name: 'ground', x: 0, y: 683, w: 1920, h: 297 },
   { name: 'road', x: 671, y: 692, w: 520, h: 288, anim: 'road', delay: T.road },
 
   // 열기구

@@ -8,7 +8,8 @@ import { restartFromChapter1 } from './chapters/chapterRestore.js'
 const VEIL_MS = 900
 
 // 모든 챕터가 위에서 아래로 이어지는 원페이지 마이크로사이트
-//   Chapter 5 끝에서 더 스크롤하면 화면이 어두워졌다가 Chapter 1 인트로부터 다시 시작
+//   Chapter 5 끝에서 더 스크롤하면 화면이 어두워졌다가 Chapter 1로 돌아감
+//   (성까지 완성된 장면에서 로고만 떠오름)
 export default function App() {
   const [round, setRound] = useState(0)
   const [veil, setVeil] = useState(false)
@@ -36,7 +37,7 @@ export default function App() {
     <>
       <main key={round}>
         {/* Chapter 1 → 2는 스크롤 고정 전환으로 묶여 있음 */}
-        <Chapter1to2 />
+        <Chapter1to2 replay={round > 0} />
         <Chapter3 />
         {/* Chapter 4 → 5도 스크롤 고정 전환 (앨범이 별이 됨) */}
         <Chapter4to5 onLoop={loop} />

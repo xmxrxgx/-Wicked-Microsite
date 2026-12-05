@@ -16,7 +16,7 @@ export function readSavedChapter() {
   }
 }
 
-// Chapter 5 → 1로 돌아갈 때: 저장된 챕터를 지우고 맨 위로 (다시 그려지는 Chapter 1이 인트로부터 시작하도록)
+// Chapter 5 → 1로 돌아갈 때: 저장된 챕터를 지우고 맨 위로 (다시 그려지는 Chapter 1이 처음 상태에서 시작하도록)
 export function restartFromChapter1() {
   try {
     sessionStorage.removeItem(KEY)

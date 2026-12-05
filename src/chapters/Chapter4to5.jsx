@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Chapter4Scene from '../components/chapter4/Chapter4Scene.jsx'
 import { ALBUMS, SLOTS } from '../components/chapter4/albums.js'
 import Chapter5Scene from '../components/chapter5/Chapter5Scene.jsx'
-import { STARS } from '../components/chapter5/layers.js'
+import { STARS, layers as c5Layers } from '../components/chapter5/layers.js'
 import { STAGE_W, toImageMap } from '../components/sceneUtils.js'
 import { chapterTop, readSavedChapter } from './chapterRestore.js'
 import './Chapter4to5.css'
@@ -15,6 +15,7 @@ const c4 = toImageMap(import.meta.glob('../assets/chapter4/cover*.webp', { eager
 const c5 = toImageMap(import.meta.glob('../assets/chapter5/star_*.webp', { eager: true, import: 'default' }))
 
 const N = ALBUMS.length
+const GROUND_H = c5Layers.find((l) => l.name === 'ground').h
 const u = (px) => `${(px / STAGE_W) * 100}cqw`
 
 // 타임라인 (전체 10 = 고정 구간 스크롤 전체)
@@ -39,7 +40,7 @@ const STAGGER = { 0: 0, [-1]: 0.2, 1: 0.35, 2: 0.5 }
 const TILT = { 0: -12, [-1]: -24, 1: 18, 2: 28 }
 
 // Chapter 4 → 5: 화면을 고정한 채 스크롤에 맞춰
-// ① 노래가 꺼지고 하단 점이 사라짐 → ② 하늘이 밤으로 어두워지고 언덕이 내려가 Chapter 5의 땅이 됨
+// ① 노래가 꺼지고 하단 화살표가 사라짐 → ② 하늘이 밤으로 어두워지고 언덕이 내려가 Chapter 5의 땅이 됨
 // ③ 앨범 4장이 작아지며 날아올라 Chapter 5의 별 4개가 됨 → ④ 길이 펼쳐지며 Chapter 5 등장 연출
 // 어느 앨범을 보고 있든 그 자리에서 시작 (화면 위치 기준으로 별 자리가 정해짐)
 export default function Chapter4to5({ onLoop }) {
@@ -76,15 +77,15 @@ export default function Chapter4to5({ onLoop }) {
         },
       })
 
-      // ① 하단 점 사라짐
-      tl.to('.chapter4-scene .c4-dots', { autoAlpha: 0, duration: 0.8 }, 0)
+      // ① 하단 화살표 사라짐
+      tl.to('.chapter4-scene .c4-nav', { autoAlpha: 0, duration: 0.8 }, 0)
 
-      // ② 밤하늘 + 언덕이 내려가 Chapter 5 땅이 됨 (언덕 위 y≈651 → 땅 위 y=743, 92px)
+      // ② 밤하늘 + 언덕이 내려가 Chapter 5 땅이 됨 (언덕 위 y≈651 → 땅 위 y≈743, 92px)
       tl.to('.chapter5-scene :is(.layer-bg, .layer-paper)', { autoAlpha: 1, duration: 4, ease: 'power1.inOut' }, 1)
         .to('.chapter4-scene .c4-bg', { yPercent: (92 / 980) * 100, duration: 4.5, ease: 'power1.inOut' }, 1)
         .fromTo(
           '.chapter5-scene :is(.layer-ground, .layer-paper-ground)',
-          { autoAlpha: 0, yPercent: -(92 / 237) * 100 },
+          { autoAlpha: 0, yPercent: -(92 / GROUND_H) * 100 },
           { autoAlpha: 1, yPercent: 0, duration: 4, ease: 'power1.inOut' },
           1.5,
         )

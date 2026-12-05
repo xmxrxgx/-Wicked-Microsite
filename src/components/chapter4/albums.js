@@ -19,19 +19,24 @@ export const SLOTS = {
 //   PSD는 판이 반 나온 상태(재생 중) 그대로
 export const DISC = { x: 509, y: 22, size: 914, cover: 964 }
 
-// 하단 네비게이션 점 (PSD '그룹 1' 타원 4개, 13px)
-export const DOTS = [
-  { x: 920, y: 840, size: 13 },
-  { x: 943, y: 840, size: 13 },
-  { x: 965, y: 840, size: 13 },
-  { x: 989, y: 840, size: 13 },
-]
+// 하단 네비게이션 화살표 (chapter4 Frame.png) — x·y는 화살표 중심, 어느 앨범이든 같은 자리
+//   size: 화살표 그림 크기 / hit: 누르는 영역 크기
+export const ARROWS = {
+  size: 38,
+  hit: 56,
+  y: 846,
+  items: [
+    { dir: -1, x: 921, label: '이전 앨범' },
+    { dir: 1, x: 1000, label: '다음 앨범' },
+  ],
+}
 
-// sky: 배경 위쪽 색 = 꺼진 점 색 / dot: 켜진 점 색
-//   PSD엔 앨범1 색만 있어서, 나머지는 앨범1의 (언덕 → 켜진 점) 명도 차이만큼 각 언덕색을 어둡게 함
+// sky: 배경 위쪽 색
+// accent: 앨범 대표 색 (화살표) — 각 표지에서 뽑은 진한 색, 언덕색과 대비 4:1 이상
+//   Popular는 표지에 진한 색이 없어서 표지 분홍(#bc4e57)을 같은 색조로 어둡게 함
 export const ALBUMS = [
-  { id: 1, title: 'One Short Day', sky: '#bacb9a', dot: '#57794b' },
-  { id: 2, title: 'Popular', sky: '#e5c5c1', dot: '#ab6f6d' },
-  { id: 3, title: 'Dancing Through Life', sky: '#dbc3a1', dot: '#946c45' },
-  { id: 4, title: 'Defying Gravity', sky: '#a3b5ab', dot: '#4e685e' },
+  { id: 1, title: 'One Short Day', sky: '#bacb9a', accent: '#06452b' },
+  { id: 2, title: 'Popular', sky: '#e5c5c1', accent: '#861f2b' },
+  { id: 3, title: 'Dancing Through Life', sky: '#dbc3a1', accent: '#5c0f12' },
+  { id: 4, title: 'Defying Gravity', sky: '#a3b5ab', accent: '#152617' },
 ]

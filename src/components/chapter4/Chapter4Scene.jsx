@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { STAGE_W, toImageMap } from '../sceneUtils.js'
 import PaperImg from '../PaperImg.jsx'
-import { ALBUMS, DISC, DOTS, SLOTS } from './albums.js'
+import { ALBUMS, ARROWS, DISC, SLOTS } from './albums.js'
 import './Chapter4Scene.css'
 
 const images = toImageMap(import.meta.glob('../../assets/chapter4/*.webp', { eager: true, import: 'default' }))
@@ -131,22 +131,17 @@ export default function Chapter4Scene({ leaving = false, onCurrentChange, onRetu
     }
   }
 
-  const goTo = (i, d) => {
-    if (i === current || leaving) return
-    changeTo(i, d)
-  }
-  const changeTo = (i, d) => {
+  const changeTo = (d) => {
     stopAudio(current, true)
     setPlaying(false)
-    // 점으로 고를 땐 가까운 쪽으로 (바로 왼쪽 앨범이면 왼쪽에서 들어옴)
-    setDir(d ?? ((i - current + N) % N <= N / 2 ? 1 : -1))
-    setCurrent(i)
+    setDir(d)
+    setCurrent((current + d + N) % N)
   }
-  const step = (d) => goTo((current + d + N) % N, d)
+  const step = (d) => !leaving && changeTo(d)
   // 양옆 앨범 클릭: 전환이 막 시작된 자리면 Chapter 4 자리로 돌아가며 넘김
   const onSideClick = (d) => {
     if (leaving) onReturn?.()
-    changeTo((current + d + N) % N, d)
+    changeTo(d)
   }
   // 휠 리스너(한 번만 등록)에서 최신 step을 부르기 위함
   const stepRef = useRef(step)
@@ -266,7 +261,7 @@ export default function Chapter4Scene({ leaving = false, onCurrentChange, onRetu
       ref={rootRef}
       className="scene chapter4-scene"
       aria-label="Chapter 4 — 앨범"
-      style={{ '--c4-sky': album.sky, '--c4-dot': album.dot }}
+      style={{ '--c4-sky': album.sky, '--c4-accent': album.accent }}
     >
       <div
         className="scene-stage c4-stage"
@@ -333,17 +328,27 @@ export default function Chapter4Scene({ leaving = false, onCurrentChange, onRetu
           )
         })}
 
-        <nav className="c4-dots" aria-label="Chapter 4 앨범 선택">
-          {ALBUMS.map((a, i) => (
+        <nav className="c4-nav" aria-label="Chapter 4 앨범 넘기기">
+          {ARROWS.items.map(({ dir: d, x, label }) => (
             <button
-              key={a.id}
+              key={d}
               type="button"
-              className={`c4-dot ${i === current ? 'is-active' : ''}`}
-              style={{ left: u(DOTS[i].x), top: u(DOTS[i].y), width: u(DOTS[i].size), height: u(DOTS[i].size) }}
-              onClick={() => goTo(i)}
-              aria-label={a.title}
-              aria-pressed={i === current}
-            />
+              className={`c4-arrow ${d < 0 ? 'is-prev' : 'is-next'}`}
+              style={{
+                left: u(x),
+                '--y': u(ARROWS.y),
+                '--y-min': u(C.y + C.size + ARROWS.hit / 2),
+                '--hit': u(ARROWS.hit),
+                '--icon': u(ARROWS.size),
+              }}
+              onClick={() => step(d)}
+              aria-label={label}
+            >
+              {/* chapter4 Frame.png(19px)을 같은 모양의 벡터로 — 커져도 선명하고 색을 바꿀 수 있음 */}
+              <svg viewBox="0 0 19 19" aria-hidden="true">
+                <path d="M2.5 9.25H16.3M10.3 3.25L16.3 9.25L10.3 15.25" />
+              </svg>
+            </button>
           ))}
         </nav>
       </div>
