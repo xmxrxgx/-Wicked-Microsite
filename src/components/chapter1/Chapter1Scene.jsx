@@ -58,8 +58,10 @@ const flatLayer = (state, content) => ({
 // onIntroEnd: 마지막 로고 애니메이션이 끝나면 호출
 // flat: true면 합친 이미지로 전환 (인트로 종료 후)
 // replay: true면 로고만 떠오름 (Chapter 5에서 되돌아왔을 때)
-export default function Chapter1Scene({ onIntroEnd, flat = false, replay = false }) {
-  const introLayers = replay ? replayLayers : sceneLayers
+// hideLogo: 로고 없이 (Chapter 5 → 1 전환 때 확대된 밤 성 위로 서서히 나타나는 낮 장면, App.jsx)
+export default function Chapter1Scene({ onIntroEnd, flat = false, replay = false, hideLogo = false }) {
+  const baseLayers = replay ? replayLayers : sceneLayers
+  const introLayers = hideLogo ? baseLayers.filter((l) => l.name !== 'logo') : baseLayers
   const flatImg = useRef(null)
   // waiting(투명하게 대기) → showing(레이어 위로 나타나는 중) → done(합친 이미지 + 열기구만)
   const [state, setState] = useState(flat ? 'done' : 'waiting')

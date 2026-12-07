@@ -1,0 +1,178 @@
+/* Chapter 4 — 재생 중 앨범 뒤 배경 효과 (AlbumFx.jsx, 배치는 albumFx.js)
+   배경 위·종이 질감 아래에 깔려서 질감이 함께 덮임 → 그림과 어우러지고 시선을 덜 끎 */
+.chapter4-scene .c4-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden; /* 화면 아래로 내려간 구름 아랫부분은 잘림 */
+  pointer-events: none;
+  user-select: none;
+}
+.chapter4-scene .c4-fx-set {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  transition: visibility 0s linear 0.9s; /* 사라지는 연출이 끝난 뒤 숨김 */
+}
+.chapter4-scene .c4-fx-set.is-on {
+  visibility: visible;
+  transition: none;
+}
+
+/* ---------- 나타나기 / 사라지기 ----------
+   켜지면 앨범 뒤(또는 화면 바깥)에서 천천히 밀려 나오며 나타남, 꺼지면 빠르게 흐려짐 */
+.chapter4-scene .c4-fx-item {
+  position: absolute;
+  opacity: 0;
+  transform: var(--t-off);
+  transition:
+    opacity 0.6s ease,
+    transform 0.9s ease-in;
+}
+.chapter4-scene .is-on .c4-fx-item {
+  opacity: var(--o);
+  transform: var(--t-on);
+  transition:
+    opacity 1.4s ease calc(0.35s + var(--d)),
+    transform 2s cubic-bezier(0.2, 0.7, 0.25, 1) calc(0.35s + var(--d));
+}
+.chapter4-scene .c4-fx-art img,
+.chapter4-scene .c4-fx-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.chapter4-scene .c4-fx-art.is-flip {
+  scale: -1 1;
+}
+.chapter4-scene .c4-fx-art svg {
+  filter: drop-shadow(0 0.1cqw 0.2cqw rgb(0 0 0 / 0.18));
+}
+/* 분홍 별: 그림자 대신 은은한 분홍 번짐 */
+.chapter4-scene .c4-fx-art svg.is-star {
+  filter: drop-shadow(0 0 0.35cqw rgb(255 190 196 / 0.7));
+}
+
+/* 리본: 앨범 쪽에서 바깥으로 그려지듯 나타남 */
+.chapter4-scene .reveal-wipe .c4-fx-idle,
+.chapter4-scene .reveal-wipe-left .c4-fx-idle {
+  transition: clip-path 0.6s ease;
+}
+.chapter4-scene .reveal-wipe .c4-fx-idle {
+  clip-path: inset(-10% 100% -10% 0);
+}
+.chapter4-scene .reveal-wipe-left .c4-fx-idle {
+  clip-path: inset(-10% 0 -10% 100%);
+}
+.chapter4-scene .is-on .reveal-wipe .c4-fx-idle,
+.chapter4-scene .is-on .reveal-wipe-left .c4-fx-idle {
+  clip-path: inset(-10% 0 -10% 0);
+  transition: clip-path 2.2s cubic-bezier(0.4, 0, 0.2, 1) calc(0.35s + var(--d));
+}
+
+/* 조명 빛줄기: 빛이 나오는 점(왼쪽 가운데)을 축으로 회전, 끝으로 갈수록 넓고 흐려짐 */
+.chapter4-scene .c4-fx-beam {
+  transform-origin: 0 50%;
+  mix-blend-mode: soft-light;
+}
+.chapter4-scene .c4-fx-beam .c4-fx-idle {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  clip-path: polygon(0 47%, 100% 0, 100% 100%, 0 53%);
+  background: linear-gradient(to right, rgb(255 246 214 / 0.85), rgb(255 238 190 / 0.4) 55%, rgb(255 236 180 / 0));
+  filter: blur(0.5cqw);
+}
+
+/* ---------- 계속 움직이는 효과 ---------- */
+.chapter4-scene .idle-bob {
+  animation: c4fx-bob var(--dur) ease-in-out var(--phase) infinite;
+}
+.chapter4-scene .idle-drift {
+  animation: c4fx-drift var(--dur) ease-in-out var(--phase) infinite;
+}
+.chapter4-scene .idle-twinkle {
+  animation: c4fx-twinkle var(--dur) ease-in-out var(--phase) infinite;
+}
+.chapter4-scene .idle-glint {
+  animation: c4fx-glint var(--dur) ease-in-out var(--phase) infinite;
+}
+.chapter4-scene .c4-fx-art.is-pulse {
+  animation: c4fx-pulse var(--pdur) ease-in-out var(--pphase) infinite;
+}
+.chapter4-scene .idle-sway {
+  animation: c4fx-sway var(--dur) ease-in-out var(--phase) infinite;
+}
+@keyframes c4fx-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 calc(var(--amp) * -1);
+  }
+}
+@keyframes c4fx-drift {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: calc(var(--amp) * 0.6) calc(var(--amp) * -0.5);
+  }
+  50% {
+    translate: 0 calc(var(--amp) * -1);
+  }
+  75% {
+    translate: calc(var(--amp) * -0.6) calc(var(--amp) * -0.5);
+  }
+}
+@keyframes c4fx-twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    scale: 0.45;
+    rotate: 0deg;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+    rotate: 20deg;
+  }
+}
+@keyframes c4fx-glint {
+  0%,
+  100% {
+    opacity: 0.55;
+    scale: 0.75;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes c4fx-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes c4fx-sway {
+  0%,
+  100% {
+    rotate: calc(var(--amp) * -1);
+  }
+  50% {
+    rotate: var(--amp);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter4-scene .c4-fx-idle,
+  .chapter4-scene .c4-fx-art.is-pulse {
+    animation: none !important;
+  }
+}

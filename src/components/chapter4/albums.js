@@ -19,20 +19,23 @@ export const SLOTS = {
 //   PSD는 판이 반 나온 상태(재생 중) 그대로
 export const DISC = { x: 509, y: 22, size: 914, cover: 964 }
 
-// 하단 네비게이션 화살표 (chapter4 Frame.png) — x·y는 화살표 중심, 어느 앨범이든 같은 자리
-//   size: 화살표 그림 크기 / hit: 누르는 영역 크기
+// 하단 네비게이션 버튼 (chapter image/chapter 04 button.png — 왼쪽·오른쪽 버튼을 잘라 btn_prev·btn_next.webp로)
+//   x·y는 버튼 그림 박스의 중심, 어느 앨범이든 같은 자리 / w·h: 그림 크기(= 누르는 영역)
+//   크기는 예전 화살표(38px, y 846)보다 살짝 크게 — 가운데 초록 원 ≈ 46px
+//   두 버튼 가운데 초록 원이 화면 가운데(960)를 기준으로 ±67px에 대칭으로 오도록 x를 맞춤
+//   (그림 속 원은 왼쪽 버튼에선 오른쪽(56.6%), 오른쪽 버튼에선 왼쪽(42.5%)으로 치우쳐 있음)
 export const ARROWS = {
-  size: 38,
-  hit: 56,
+  w: 110,
+  h: 64,
   y: 846,
   items: [
-    { dir: -1, x: 921, label: '이전 앨범' },
-    { dir: 1, x: 1000, label: '다음 앨범' },
+    { dir: -1, x: 886, img: 'btn_prev', label: '이전 앨범' },
+    { dir: 1, x: 1035, img: 'btn_next', label: '다음 앨범' },
   ],
 }
 
 // sky: 배경 위쪽 색
-// accent: 앨범 대표 색 (화살표) — 각 표지에서 뽑은 진한 색, 언덕색과 대비 4:1 이상
+// accent: 앨범 대표 색 (키보드 초점 테두리) — 각 표지에서 뽑은 진한 색, 언덕색과 대비 4:1 이상
 //   Popular는 표지에 진한 색이 없어서 표지 분홍(#bc4e57)을 같은 색조로 어둡게 함
 export const ALBUMS = [
   { id: 1, title: 'One Short Day', sky: '#bacb9a', accent: '#06452b' },

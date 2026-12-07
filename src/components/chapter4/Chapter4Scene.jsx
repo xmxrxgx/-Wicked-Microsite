@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { STAGE_W, toImageMap } from '../sceneUtils.js'
 import PaperImg from '../PaperImg.jsx'
 import { ALBUMS, ARROWS, DISC, SLOTS } from './albums.js'
+import AlbumFx from './AlbumFx.jsx'
 import './Chapter4Scene.css'
 
 const images = toImageMap(import.meta.glob('../../assets/chapter4/*.webp', { eager: true, import: 'default' }))
@@ -282,6 +283,9 @@ export default function Chapter4Scene({ leaving = false, onCurrentChange, onRetu
           />
         ))}
 
+        {/* 재생 중인 앨범 뒤 배경 효과 (구름·물방울·커튼·리본 등) — 종이 질감 아래 */}
+        <AlbumFx activeId={playing && !leaving ? album.id : null} />
+
         {/* 종이 질감 (PSD 오버레이 10%): 앨범1은 PSD 원본 색, 나머지는 무채색 — 배경과 함께 교차 전환 */}
         {[true, false].map((tint) => (
           <div key={String(tint)} className={`c4-paper ${tint === (current === 0) ? 'is-active' : ''}`}>
@@ -329,7 +333,7 @@ export default function Chapter4Scene({ leaving = false, onCurrentChange, onRetu
         })}
 
         <nav className="c4-nav" aria-label="Chapter 4 앨범 넘기기">
-          {ARROWS.items.map(({ dir: d, x, label }) => (
+          {ARROWS.items.map(({ dir: d, x, img, label }) => (
             <button
               key={d}
               type="button"
@@ -337,17 +341,14 @@ export default function Chapter4Scene({ leaving = false, onCurrentChange, onRetu
               style={{
                 left: u(x),
                 '--y': u(ARROWS.y),
-                '--y-min': u(C.y + C.size + ARROWS.hit / 2),
-                '--hit': u(ARROWS.hit),
-                '--icon': u(ARROWS.size),
+                '--y-min': u(C.y + C.size + ARROWS.h / 2),
+                '--w': u(ARROWS.w),
+                '--h': u(ARROWS.h),
               }}
               onClick={() => step(d)}
               aria-label={label}
             >
-              {/* chapter4 Frame.png(19px)을 같은 모양의 벡터로 — 커져도 선명하고 색을 바꿀 수 있음 */}
-              <svg viewBox="0 0 19 19" aria-hidden="true">
-                <path d="M2.5 9.25H16.3M10.3 3.25L16.3 9.25L10.3 15.25" />
-              </svg>
+              <img src={images[img]} alt="" draggable="false" />
             </button>
           ))}
         </nav>

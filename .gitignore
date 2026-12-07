@@ -27,5 +27,8 @@ dist-ssr
 psd/
 chapter image/
 
+# 챕터별 화면 캡처 (용량이 커서 제외)
+챕터별 이미지/
+
 # 노래 원본 (용량이 커서 제외) — 사이트에는 src/assets/chapter4/audio/의 압축본(AAC 128kbps)을 사용
 song/

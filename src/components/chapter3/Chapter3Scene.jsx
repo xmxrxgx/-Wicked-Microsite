@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { STAGE_W, toImageMap } from '../sceneUtils.js'
 import PaperImg from '../PaperImg.jsx'
 import { ACTS, BUTTONS } from './acts.js'
+import useArrivalHold from './useArrivalHold.js'
 import './Chapter3Scene.css'
 
 const images = toImageMap(import.meta.glob('../../assets/chapter3/*.webp', { eager: true, import: 'default' }))
@@ -117,6 +118,8 @@ export default function Chapter3Scene() {
   // Chapter 3가 화면에 절반쯤 들어오면 등장 연출 시작
   //   (Chapter 2 끝에선 무대 틀 윗부분만 보였으므로, 넘어오는 순간엔 인물·리본·해설이 모두 무대 밖에 있음)
   const [inView, setInView] = useState(false)
+  // 도착하면 한 번 멈춤 — 다 불러오기 전에 Chapter 4로 지나가지 않도록
+  useArrivalHold(rootRef)
 
   useEffect(() => {
     const io = new IntersectionObserver(

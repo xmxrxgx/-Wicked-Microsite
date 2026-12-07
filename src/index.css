@@ -27,17 +27,24 @@ body {
 
 img { display: block; }
 
-/* ---------- Chapter 5 → 1 되돌아갈 때 화면 가림막 (App.jsx VEIL_MS와 맞춤) ---------- */
-.loop-veil {
+/* ---------- Chapter 5 → 1: 확대된 밤 성 위로 Chapter 1 낮 장면이 서서히 나타남 (App.jsx DAY_MS와 맞춤) ----------
+   Chapter 1과 같은 자리·크기 규칙(Chapter1to2.css .t12-scene)으로 겹쳐서 성이 정확히 포개짐 */
+.loop-day {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #020805;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.9s ease;
+  pointer-events: auto; /* 전환 중 클릭 막음 */
+  transition: opacity 1.4s ease-in-out;
 }
-.loop-veil.is-on {
+.loop-day.is-on {
   opacity: 1;
-  pointer-events: auto;
+}
+.loop-day > .scene {
+  flex: none;
+  width: max(100vw, 100svh * 1920 / 980);
 }

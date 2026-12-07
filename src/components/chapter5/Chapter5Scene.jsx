@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
 import Scene from '../Scene.jsx'
 import { STAGE_W, toImageMap } from '../sceneUtils.js'
 import { insertAfter, paperLayer, paperLayerOn } from '../paperLayers.jsx'
@@ -29,6 +30,13 @@ const paperedLayers = insertAfter(
 
 const sceneLayers = paperedLayers.map((l) => ({ ...l, style: { '--from-x': cloudOffset(l), ...l.style } }))
 
+// Chapter 1로 돌아갈 때: 성을 향해 확대해서 Chapter 1 성과 같은 크기·자리에서 멈춤
+//   Chapter 5 성(castle_* 레이어 묶음)과 Chapter 1 성의 폭·높이 비로 배율, 두 성 가운데가 겹치도록 기준점을 계산
+//   (scale · (P5 − O) + O = P1) — 성 묶음 기준 1.546배, 기준점 스테이지 (955, 557)
+const ZOOM = { scale: 1.546, origin: `${(955 / 1920) * 100}% ${(557 / 980) * 100}%`, duration: 1.8 }
+// 확대가 거의 끝날 때부터 같은 자리에 Chapter 1 낮 장면이 서서히 나타남 (App.jsx) → 어두운 성이 그대로 밝아짐
+const BRIGHTEN_AT = 1.6
+
 // 페이지 맨 아래에서 더 내리려 할 때 (휠·터치·키보드)
 const atBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
 const NEXT_KEYS = new Set(['ArrowDown', 'PageDown', ' ', 'Spacebar', 'End'])
@@ -37,6 +45,7 @@ const NEXT_KEYS = new Set(['ArrowDown', 'PageDown', ' ', 'Spacebar', 'End'])
 // onLoop: 연출을 다 본 뒤 아래로 더 스크롤하면 호출 (Chapter 1로 돌아감)
 export default function Chapter5Scene({ phase = 'idle', onLoop }) {
   const [done, setDone] = useState(false)
+  const stageRef = useRef(null)
 
   useEffect(() => {
     if (phase !== 'on') return
@@ -49,7 +58,8 @@ export default function Chapter5Scene({ phase = 'idle', onLoop }) {
   }, [phase])
 
   // ---------- 다음으로 = Chapter 1 ----------
-  //   맨 아래에서 아래로 조금 더(휠 누적 OVERSCROLL) 밀면 처음으로
+  //   맨 아래에서 아래로 조금 더(휠 누적 OVERSCROLL) 밀면 성을 향해 확대 → 밝아지며 처음으로
+  //   (확대·전환 중엔 스크롤 입력을 막음 — Chapter 1로 바뀌면 이 장면은 새로 그려지며 풀림)
   useEffect(() => {
     if (!done || !onLoop) return
     const OVERSCROLL = 120
@@ -57,10 +67,27 @@ export default function Chapter5Scene({ phase = 'idle', onLoop }) {
     let resetTimer = 0
     let touchY = null
     let fired = false
+    let tl = null
+    const block = (e) => e.preventDefault()
     const fire = () => {
       if (fired) return
       fired = true
-      onLoop()
+      window.addEventListener('wheel', block, { passive: false })
+      window.addEventListener('touchmove', block, { passive: false })
+      window.addEventListener('keydown', block)
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        onLoop()
+        return
+      }
+      tl = gsap.timeline()
+      // 제목·출연 정보·별은 흐려지며 사라지고, 성을 향해 확대
+      //   ※ 장면 전체에 filter(밝기 등)를 걸면 확대 중에 Chrome이 장면을 그리지 못해 화면이 검게 깜빡임
+      //     → 밝아지는 건 App.jsx에서 낮 장면을 겹쳐 서서히 나타나게 하고, 확대 전에 장면을 한 장의 레이어로 올려 둠(will-change)
+      gsap.set(stageRef.current, { willChange: 'transform', transformOrigin: ZOOM.origin })
+      tl.to('.chapter5-scene :is(.c5-credits, .layer-title)', { autoAlpha: 0, duration: 0.6, ease: 'power1.out' }, 0)
+        .to('.t45-sky', { autoAlpha: 0, duration: 0.6, ease: 'power1.out' }, 0)
+        .to(stageRef.current, { scale: ZOOM.scale, duration: ZOOM.duration, ease: 'power2.inOut' }, 0)
+        .call(onLoop, null, BRIGHTEN_AT)
     }
     const onWheel = (e) => {
       if (e.deltaY <= 0 || !atBottom()) {
@@ -85,6 +112,10 @@ export default function Chapter5Scene({ phase = 'idle', onLoop }) {
     window.addEventListener('keydown', onKey)
     return () => {
       clearTimeout(resetTimer)
+      tl?.kill()
+      window.removeEventListener('wheel', block)
+      window.removeEventListener('touchmove', block)
+      window.removeEventListener('keydown', block)
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
@@ -98,6 +129,7 @@ export default function Chapter5Scene({ phase = 'idle', onLoop }) {
         label="The Road Leads Back to Oz"
         layers={sceneLayers}
         images={images}
+        stageRef={stageRef}
       >
         <div className="c5-credits">
           {CREDITS.map((c, i) => {

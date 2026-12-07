@@ -26,17 +26,21 @@
   opacity: 1;
 }
 
-/* 팝업 본체: 살짝 아래에서 커지며 나타남 */
+/* 팝업 본체: 살짝 아래에서 커지며 나타남
+   --pp-scale: PSD 원본 크기 대비 축소 비율 — 프레임(엘파바 y=-16~994)이 스테이지 높이 980 안에
+   여유 있게 들어오도록 화면 가운데 기준으로 줄임 (닫기 버튼은 본체 밖이라 그대로) */
 .char-popup .pp-body {
+  --pp-scale: 0.9;
   position: absolute;
   inset: 0;
   opacity: 0;
-  transform: translateY(2%) scale(0.96);
+  transform-origin: 50% 50%;
+  transform: translateY(2%) scale(calc(var(--pp-scale) * 0.96));
   transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 .char-popup.is-open .pp-body {
   opacity: 1;
-  transform: none;
+  transform: scale(var(--pp-scale));
   transition: opacity 0.5s ease 0.1s, transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) 0.1s;
 }
 

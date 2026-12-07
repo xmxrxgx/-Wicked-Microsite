@@ -35,8 +35,10 @@ export const layers = [
 
   // 구름 (08_cloud_back) — 왼쪽 구름은 왼→오, 오른쪽 구름은 오→왼
   // cloud_5(가운데): 원본에서 비어 있던 아래쪽을 질감 그대로 y=771까지 확장함
+  //   + 좌우로 같은 구름을 줄여 계단식으로 2단씩 겹쳐 연장(원본 x=512~1452 → 12~1912)
+  //   — 등장할 때 사선으로 잘린 가장자리가 보이지 않도록. flat.webp에도 반영됨
   //   PSD에선 오른쪽 구름보다 위였지만, 좌우 구름이 모두 가운데 구름 위로 오도록 맨 아래에 둠
-  { name: 'cloud_5', x: 512, y: 111, w: 940, h: 660, anim: 'cloud-center', delay: T.clouds + 0.2 },
+  { name: 'cloud_5', x: 12, y: 111, w: 1900, h: 660, anim: 'cloud-center', delay: T.clouds + 0.2 },
   { name: 'cloud_2', x: 1353, y: 35, w: 567, h: 650, anim: 'cloud-right', delay: T.clouds },
   { name: 'cloud_3', x: 1233, y: 182, w: 569, h: 612, anim: 'cloud-right', delay: T.clouds + 0.25 },
   { name: 'cloud_4', x: 1471, y: 382, w: 449, h: 401, anim: 'cloud-right', delay: T.clouds + 0.4 },
