@@ -80,11 +80,12 @@
    → Chapter 3는 이 이미지(assets/chapter3/bg.webp)를 같은 크기로, 위로 60px(3.125cqw) 겹쳐 시작하면 이어짐 */
 .chapter2-scene .c2-next-deco {
   position: absolute;
-  left: 0;
-  width: 100%;
+  left: 50%;
+  width: calc(100svh * 1920 / 980); /* Chapter 3 무대와 같은 너비(화면 높이에 맞춤, Chapter3Scene.css) */
   aspect-ratio: 1920 / 980;
   height: auto;
-  top: calc(min(51.0417cqw, 100svh) - 3.125cqw);
+  translate: -50% 0;
+  top: calc(min(51.0417cqw, 100svh) - 100svh * 60 / 980);
   filter: brightness(0.9); /* Chapter 3 무대 틀과 같은 밝기 (PSD 'black 10%') → 이어질 때 밝기 차이 없음 */
   pointer-events: none;
   user-select: none;

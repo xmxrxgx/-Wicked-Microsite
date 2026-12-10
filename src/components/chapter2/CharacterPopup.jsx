@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { STAGE_W } from '../sceneUtils.js'
 import './CharacterPopup.css'
 
@@ -111,7 +112,8 @@ export default function CharacterPopup({ data, open, images, onClose }) {
     />
   )
 
-  return (
+  // 장면(스테이지)은 화면 비율에 따라 아래나 옆이 잘리므로, 팝업은 body에 띄워 화면 기준 정중앙에 둠
+  return createPortal(
     <div
       className={`char-popup ${open ? 'is-open' : ''}`}
       role="dialog"
@@ -121,6 +123,7 @@ export default function CharacterPopup({ data, open, images, onClose }) {
       style={{ '--accent': data.accent }}
     >
       <div className="pp-dim" />
+      <div className="pp-stage">
       <div className="pp-body">
         <div className="pp-rect" style={boxStyle(rect)} />
         {data.back.map((l) => img(l))}
@@ -202,6 +205,8 @@ export default function CharacterPopup({ data, open, images, onClose }) {
           />
         ))}
       </button>
-    </div>
+      </div>
+    </div>,
+    document.body,
   )
 }

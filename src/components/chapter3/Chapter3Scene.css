@@ -1,9 +1,11 @@
 /* Chapter 3 — 인형극 무대. 크기 단위는 스테이지 너비 기준 cqw (Chapter3Scene.jsx) */
 
-/* Chapter 2와 같은 너비 규칙(Chapter1to2.css .t12-scene > .scene)으로 맞춰
-   Chapter 2 끝에서 보였던 장식물 윗부분 60px 위에 정확히 겹쳐 이어짐 */
+/* 무대 전체(위 리본 ~ 아래 ACT 버튼)가 항상 화면 높이 안에 들어오도록 화면 높이에 맞춘 너비
+   — 화면이 디자인(1920×980)보다 세로로 길면 좌우가 조금 잘림 (가운데 기준, 이전과 같음)
+   — 가로로 길면(데스크탑 모니터 등) 위아래를 자르지 않고 양옆에 좁은 틈이 생김 → 배경 가장자리를 늘려 채움(.c3-edge)
+   Chapter 2 끝에서 보였던 장식물(Chapter2Scene.css .c2-next-deco)도 같은 너비라 윗부분 60px 위에 정확히 겹쳐 이어짐 */
 .c3-section {
-  --c3-w: max(100vw, 100svh * 1920 / 980);
+  --c3-w: calc(100svh * 1920 / 980);
   position: relative;
   z-index: 1;
   overflow: hidden;
@@ -12,6 +14,39 @@
 .chapter3-scene {
   width: var(--c3-w);
   margin-left: calc((100% - var(--c3-w)) / 2);
+  overflow: visible; /* 양옆 틈 채움(.c3-edge)이 보이도록 — 화면 밖은 .c3-section에서 잘림 */
+}
+
+/* 양옆 틈 채움: 장면 배경의 맨 끝 세로줄을 바깥쪽으로 늘려 이어 붙임 (거울처럼 뒤집어 크게 늘림) */
+.chapter3-scene .c3-edge {
+  position: absolute;
+  top: 0;
+  width: 50vw;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* 무대 배경 밑으로 2px 겹쳐 둠 → 소수점 위치에서 생기는 가는 틈(세로선) 방지 */
+.chapter3-scene .c3-edge.is-left { right: calc(100% - 2px); }
+.chapter3-scene .c3-edge.is-right { left: calc(100% - 2px); }
+.chapter3-scene .c3-edge img {
+  position: absolute;
+  top: 0;
+  width: 100cqw;
+  height: 100%;
+  max-width: none;
+  filter: brightness(0.9); /* 무대 배경에 덮인 PSD 'black 10%'와 같은 밝기 */
+  user-select: none;
+}
+.chapter3-scene .c3-edge.is-left img {
+  left: calc(100% + 30cqw); /* 맨 끝 1px(가장자리 경계선)은 피하고 3px 안쪽 줄을 늘림: 0.15cqw × 200 */
+  transform-origin: 0 0;
+  transform: scaleX(-200);
+}
+.chapter3-scene .c3-edge.is-right img {
+  right: calc(100% + 30cqw);
+  transform-origin: 100% 0;
+  transform: scaleX(-200);
 }
 
 .chapter3-scene .c3-layer,
@@ -40,7 +75,7 @@
 /* Chapter 2 → 3 이음새: 무대 틀 아래 장면(배경·인물·해설)을 위에서 60px × --c3-seam 만큼 잘라 둠
    → 넘어오는 동안 장식물 윗부분 틈으로 Chapter 2가 비치고, 다 올라오면 PSD 그대로 (Chapter3Scene.jsx) */
 .chapter3-scene .c3-under {
-  clip-path: inset(calc(var(--c3-seam, 0) * 3.125cqw) 0 0 0);
+  clip-path: inset(calc(var(--c3-seam, 0) * 3.125cqw) -50vw 0 -50vw); /* 양옆 틈 채움은 자르지 않음 */
 }
 
 /* 무대 틀: PSD에서 black 10%가 클리핑되어 살짝 어두움 */

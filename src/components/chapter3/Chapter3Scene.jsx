@@ -74,6 +74,12 @@ function ActScene({ act, active, entered }) {
   return (
     <div className={`c3-act-scene ${active ? 'is-active' : ''} ${entered ? 'is-entered' : ''}`} aria-hidden={!active}>
       <div className="c3-under">
+        {/* 화면이 무대보다 가로로 길 때 양옆 틈을 배경 가장자리로 채움 (Chapter3Scene.css .c3-edge) */}
+        {['is-left', 'is-right'].map((side) => (
+          <div key={side} className={`c3-edge ${side}`} aria-hidden="true">
+            <img src={images[act.layers[0].name]} alt="" draggable="false" />
+          </div>
+        ))}
         {act.layers.map((l) =>
           l.color ? (
             <Fragment key={l.name}>

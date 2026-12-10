@@ -1,8 +1,13 @@
-/* 인물 팝업 — 스테이지(1920×980) 위에 겹침, 크기 단위는 cqw (CharacterPopup.jsx) */
+/* 인물 팝업 — 화면(viewport) 전체를 덮고, 그 가운데에 1920×980 비율 판(.pp-stage)을 둠
+   크기 단위 cqw는 이 판의 너비 기준 (CharacterPopup.jsx) */
 .char-popup {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
   font-family: 'Pretendard', var(--font-body);
   visibility: hidden;
   pointer-events: none;
@@ -24,6 +29,15 @@
 }
 .char-popup.is-open .pp-dim {
   opacity: 1;
+}
+
+/* 1920×980 판: 화면 안에 통째로 들어가는 가장 큰 크기로, 정중앙에 */
+.char-popup .pp-stage {
+  position: relative;
+  flex: none;
+  width: min(100vw, 100svh * 1920 / 980);
+  aspect-ratio: 1920 / 980;
+  container-type: inline-size;
 }
 
 /* 팝업 본체: 살짝 아래에서 커지며 나타남
